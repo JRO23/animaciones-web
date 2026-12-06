@@ -1,0 +1,171 @@
+<!doctype html>
+<!--
+Vista desde la butaca
+La cámara baja desde el plano general hasta la altura de los ojos de quien ocupa la butaca elegida.
+Uso: Previsualizar localidades al reservar un auditorio o una sala.
+Fuente: https://github.com/codrops/CinemaSeatPreview (MIT)
+Dependencias: Three.js 0.170.0.
+Adaptación: Edita las filas y columnas del plano HTML y su correspondencia en seatPosition(); la altura de la cámara define la línea de visión. Ajusta la paleta y el tiempo en .bc-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+CinemaSeatPreview · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vista desde la butaca · Recetas de movimiento</title>
+<style>
+/* CSS */
+.bc-page {margin:0}
+.bc-root {
+  --bc-paper:#181e29; --bc-ink:#f1eee6; --bc-accent:#a9c7e0; --bc-ms:800;
+  --bc-time:calc(var(--bc-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--bc-paper); color:var(--bc-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.bc-root *, .bc-root *::before, .bc-root *::after {box-sizing:border-box}
+.bc-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.bc-root img {display:block; max-width:100%; object-fit:cover; background:var(--bc-accent)}
+.bc-root a {color:inherit}
+.bc-root button {font:inherit; cursor:pointer}
+.bc-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.bc-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.bc-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.bc-head p {max-width:58ch; margin:.65rem 0}
+.bc-demo {max-width:78rem; margin:auto}
+.bc-action {border:1px solid currentColor; color:var(--bc-ink); background:var(--bc-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.bc-room {height:clamp(12rem,42svh,32rem); position:relative; display:grid; place-items:center; background:linear-gradient(170deg,#253041,#12141b)}
+.bc-room span {padding:2em 3em; color:#172236; background:var(--bc-accent); clip-path:polygon(0 4%,100% 0,97% 100%,2% 95%)}
+.bc-room canvas {position:absolute; inset:0; width:100%; height:100%}
+.bc-demo fieldset {border:1px solid; margin:1.2rem 0; padding:.75rem}
+.bc-map {display:grid; max-width:23rem; margin:auto; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.35rem}
+.bc-map button {min-height:44px; color:var(--bc-paper); background:var(--bc-accent); border:2px solid transparent; border-radius:.75em .75em .2em .2em}
+.bc-map button[aria-pressed=true] {border-color:white; color:white; background:#754138}
+.bc-action {color:var(--bc-paper)}
+.bc-root output {display:inline-block; padding:.4em}
+@media (prefers-reduced-motion:reduce) {
+  .bc-root *, .bc-root *::before, .bc-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="bc-page">
+<!-- HTML -->
+<main class="bc-root">
+<header class="bc-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Vista desde la butaca</h1>
+  <p>La cámara baja desde el plano general hasta la altura de los ojos de quien ocupa la butaca elegida.</p>
+</header>
+<div class="bc-demo">
+<div class="bc-room" role="img" aria-label="Vista de la sala hacia la pantalla"><span>Pantalla</span></div>
+<fieldset><legend>Elige una butaca</legend><div class="bc-map"><button type="button" data-row="0" data-column="0" aria-pressed="false">A1</button> <button type="button" data-row="0" data-column="1" aria-pressed="false">A2</button> <button type="button" data-row="0" data-column="2" aria-pressed="false">A3</button> <button type="button" data-row="0" data-column="3" aria-pressed="false">A4</button> <button type="button" data-row="0" data-column="4" aria-pressed="false">A5</button>
+<button type="button" data-row="1" data-column="0" aria-pressed="false">B1</button> <button type="button" data-row="1" data-column="1" aria-pressed="false">B2</button> <button type="button" data-row="1" data-column="2" aria-pressed="false">B3</button> <button type="button" data-row="1" data-column="3" aria-pressed="false">B4</button> <button type="button" data-row="1" data-column="4" aria-pressed="false">B5</button>
+<button type="button" data-row="2" data-column="0" aria-pressed="false">C1</button> <button type="button" data-row="2" data-column="1" aria-pressed="false">C2</button> <button type="button" data-row="2" data-column="2" aria-pressed="false">C3</button> <button type="button" data-row="2" data-column="3" aria-pressed="false">C4</button> <button type="button" data-row="2" data-column="4" aria-pressed="false">C5</button></div></fieldset>
+<button class="bc-action" type="button">Vista general</button> <output aria-live="polite">Vista general de la sala</output>
+</div>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+// JS
+const root = document.querySelector('.bc-root');
+const q = selector => root.querySelector(selector);
+const all = selector => [...root.querySelectorAll(selector)];
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const ms = parseFloat(getComputedStyle(root).getPropertyValue('--bc-ms'));
+const room = q('.bc-room'), seats = all('.bc-map button');
+let selected = null, moveCamera;
+function select(button) {
+  selected = button;
+  seats.forEach(seat => seat.setAttribute('aria-pressed', String(seat === selected)));
+  q('output').textContent = selected ? 'Vista desde la butaca '+selected.textContent : 'Vista general de la sala';
+  room.setAttribute('aria-label', q('output').textContent);
+  moveCamera?.();
+}
+seats.forEach(seat => seat.addEventListener('click', () => select(seat)));
+q('.bc-action').addEventListener('click', () => select(null));
+async function start() {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2', {antialias:true});
+  if (!context) return;
+  let THREE;
+  try { THREE = await import('three'); } catch { return; }
+  const renderer = new THREE.WebGLRenderer({canvas, context, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  room.append(canvas);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#171c27');
+  const camera = new THREE.PerspectiveCamera(53, 1, .1, 90);
+  scene.add(new THREE.HemisphereLight(0xffe4c7, 0x685c64, 2));
+  const key = new THREE.DirectionalLight(0xffffff, 2);
+  key.position.set(2,7,-4); scene.add(key);
+  function box(size, color, x, y, z) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({color}));
+    mesh.position.set(x,y,z); scene.add(mesh); return mesh;
+  }
+  const screen = box([10,4.2,.18],0xd2e2ff,0,3.2,-5);
+  screen.material.emissive.setHex(0x697eac);
+  function seatPosition(button) {
+    const row = Number(button.dataset.row), col = Number(button.dataset.column);
+    return new THREE.Vector3((col-2)*1.2, row*.36, row*2+.5);
+  }
+  const backs = seats.map(seat => {
+    const {x,y,z} = seatPosition(seat);
+    box([1,.28,.8],0x995f46,x,y+.38,z);
+    return box([1,.85,.18],0x985449,x,y+.73,z+.4);
+  });
+  for (let i=0;i<3;i++) box([9,.36,.01+2],0x4a4650,0,i*.36-.18,i*2+.5);
+  const overview = new THREE.Vector3(4.2,5.4,10.8);
+  const screenCenter = new THREE.Vector3(0,2.3,-5);
+  let frame = 0;
+  camera.position.copy(overview);
+  function render() { camera.lookAt(screenCenter); renderer.render(scene,camera); }
+  moveCamera = () => {
+    cancelAnimationFrame(frame);
+    const from = camera.position.clone();
+    const to = selected ? seatPosition(selected).add(new THREE.Vector3(0,1.42,0)) : overview;
+    const started = performance.now();
+    backs.forEach((mesh,i) => mesh.material.color.setHex(seats[i] === selected ? 0xf5c16d : 0x985449));
+    function travel(now) {
+      const t = motion.matches || document.hidden ? 1 : Math.min(1, (now-started)/(ms*1.65));
+      const eased = t*t*(3-2*t);
+      camera.position.lerpVectors(from,to,eased);
+      camera.position.y += Math.sin(eased*Math.PI)*1.1;
+      render();
+      if (t<1) frame = requestAnimationFrame(travel);
+    }
+    frame = requestAnimationFrame(travel);
+  };
+  new ResizeObserver(() => {
+    renderer.setSize(room.clientWidth,room.clientHeight,false);
+    camera.aspect = room.clientWidth / room.clientHeight;
+    camera.updateProjectionMatrix(); render();
+  }).observe(room);
+  moveCamera();
+}
+const observer = new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) { observer.disconnect(); start(); }
+});
+observer.observe(room);
+</script>
+</body>
+</html>

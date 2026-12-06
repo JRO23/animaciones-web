@@ -1,0 +1,455 @@
+<!doctype html>
+<!-- Demo generada por galeria/generar.mjs -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Screen Reader</title>
+<style>
+  :root { color-scheme:dark; --color-bg:#201b2c; --color-accent:#d8f99d; color:#f2eafa; background:var(--color-bg); font:16px/1.45 "Segoe UI",sans-serif }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100svh; display:grid; align-items:center }
+  main { width:min(88%,65rem); margin:auto; padding:2rem 0 }
+  header { display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid #595067; padding-bottom:1rem }
+  h1 { margin:0; font:500 1rem/1.2 ui-monospace,monospace; color:#ded1eb }
+  button { color:inherit; background:transparent; border:1px solid #80748e; border-radius:2em; padding:.5em 1em; font:inherit; cursor:pointer }
+  button:hover,button:focus-visible { color:var(--color-accent); border-color:currentColor }
+  .sample { margin:1em 0 .5em; font:normal clamp(1.8rem,6.5vw,5.6rem)/1.13 Georgia,serif }
+  [data-line] { display:block }
+  .sr { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  #status { color:#cebedb; margin:0 }
+  /* 15 Screen Reader */
+
+/* The focus box is placed relative to the text */
+[data-effect='screen-reader'] {
+	position: relative;
+}
+
+[data-effect='screen-reader'] .char {
+	opacity: 0;
+}
+
+/* The layer over the text holding the focus box, in the accent colour; the
+   effect sets the outline's thickness and corner radius for the text's size */
+[data-effect='screen-reader'] .focus {
+	position: absolute;
+	inset: 0;
+	color: var(--color-accent, #e23e1d);
+	pointer-events: none;
+	visibility: hidden;
+
+}
+
+/* The box is drawn from eight pieces, so its outline keeps the same thickness
+   whatever the word's size: the corners only move, and the straight sides only
+   stretch along their length. Each is moved into place from the layer's top left. */
+[data-effect='screen-reader'] .focus__corner,
+[data-effect='screen-reader'] .focus__side {
+	position: absolute;
+	left: 0;
+	top: 0;
+	box-sizing: border-box;
+	transform-origin: 0 0;
+
+}
+
+/* A rounded corner of the outline, the same size at every word */
+[data-effect='screen-reader'] .focus__corner {
+	width: var(--radius, 0.18em);
+	height: var(--radius, 0.18em);
+	border: 0 solid currentColor;
+}
+
+[data-effect='screen-reader'] .focus__corner--top-left {
+	border-top-width: var(--stroke, 2px);
+	border-left-width: var(--stroke, 2px);
+	border-top-left-radius: var(--radius, 0.18em);
+}
+
+[data-effect='screen-reader'] .focus__corner--top-right {
+	border-top-width: var(--stroke, 2px);
+	border-right-width: var(--stroke, 2px);
+	border-top-right-radius: var(--radius, 0.18em);
+}
+
+[data-effect='screen-reader'] .focus__corner--bottom-left {
+	border-bottom-width: var(--stroke, 2px);
+	border-left-width: var(--stroke, 2px);
+	border-bottom-left-radius: var(--radius, 0.18em);
+}
+
+[data-effect='screen-reader'] .focus__corner--bottom-right {
+	border-bottom-width: var(--stroke, 2px);
+	border-right-width: var(--stroke, 2px);
+	border-bottom-right-radius: var(--radius, 0.18em);
+}
+
+/* A straight side, 100px long, stretched along its length between two corners */
+[data-effect='screen-reader'] .focus__side {
+	background: currentColor;
+}
+
+[data-effect='screen-reader'] .focus__side--top,
+[data-effect='screen-reader'] .focus__side--bottom {
+	width: 100px;
+	height: var(--stroke, 2px);
+}
+
+[data-effect='screen-reader'] .focus__side--left,
+[data-effect='screen-reader'] .focus__side--right {
+	width: var(--stroke, 2px);
+	height: 100px;
+}
+
+</style></head><body><main>
+<header><h1>Screen Reader</h1><button hidden type="button">Repetir</button></header>
+<p class="sr">La tinta despierta. El papel responde.</p>
+<p class="sample" aria-hidden="true"><span data-line data-from="Duerme la página.">La tinta despierta.</span> <span data-line data-from="Espera el trazo.">El papel responde.</span></p>
+<p id="status" role="status"></p></main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+<script type="module">
+/* MIT License
+
+Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. */
+(async function mount(createEffect) {
+  const sample = document.querySelector('.sample');
+  const original = sample.cloneNode(true);
+  const replay = document.querySelector('button');
+  const status = document.querySelector('#status');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  await document.fonts.ready;
+  let instance;
+  function update() {
+    instance?.destroy();
+    instance = null;
+    replay.hidden = true;
+    if (motion.matches) {
+      status.textContent = 'Movimiento reducido activado.';
+      return;
+    }
+    if (!window.gsap || !window.SplitText || !window.Flip) {
+      status.textContent = 'Para reproducir este efecto se necesita conexión al CDN.';
+      return;
+    }
+    gsap.registerPlugin(SplitText, Flip);
+    status.textContent = '';
+    try {
+      instance = createEffect(sample);
+      instance.play();
+      replay.hidden = false;
+    } catch (error) {
+      instance?.destroy();
+      instance = null;
+      sample.replaceChildren(...original.cloneNode(true).childNodes);
+      sample.removeAttribute('data-effect');
+      status.textContent = 'No se pudo reproducir el efecto.';
+      console.error(error);
+    }
+  }
+  replay.onclick = () => instance?.play();
+  window.addEventListener('resize', () => instance?.refresh?.());
+  motion.addEventListener('change', update);
+  update();
+})(element => {
+// 15 Screen Reader. The text is read out the way a screen reader reads a
+// page, one thing at a time. A focus box in the accent colour, like the one
+// VoiceOver draws around whatever it's reading, shows up around the first
+// word, shrinking in to fit it, and moves through the text word by word, line
+// after line. As it lands on a word, the word's letters appear quickly from
+// left to right; the box stays as long as the word takes to say, then glides
+// on to the next one, stretching or shrinking to fit it, and down to the start
+// of the next row at the end of a line. After the last word, it fades.
+
+const settings = {
+    // seconds the box takes to show up around the first word, fading in as it
+    // shrinks to fit, and how much larger it starts, in em on each side
+    appear: 0.2,
+    grow: 0.2,
+    // the pace, quicker on small text and slower on big text; in between for
+    // sizes in between (px): seconds the box stays on a word, plus more for
+    // each of its letters, about as long as the word takes to say; seconds it
+    // takes to glide to the next word; and seconds apart the word's letters
+    // start to appear as it lands, and each one takes to appear
+    small: {size: 20, word: 0.01, letter: 0.0055, move: 0.035, stagger: 0.004, reveal: 0.04},
+    big: {size: 80, word: 0.045, letter: 0.022, move: 0.14, stagger: 0.012, reveal: 0.08},
+    // room between a word and the outline on either side, in em; above and
+    // below, the outline sits just outside the word's line
+    room: 0.12,
+    // the outline's thickness, in em, never thinner than 2px, and its corner radius, in em
+    stroke: 0.05,
+    thinnest: 2,
+    radius: 0.18,
+    // seconds the box takes to fade once the last word is read
+    fade: 0.25,
+};
+
+// How long the box's straight sides are before they're stretched to fit, as
+// in the CSS (px)
+const SIDE = 100;
+// How far each side reaches into the corners at its ends, under their
+// straight part, so no seam shows where they meet (px)
+const OVERLAP = 1;
+
+class ScreenReader {
+    splits = [];
+    DOM = {
+        // the element holding the lines
+        el: null,
+        // every character of the text, line after line
+        chars: [],
+        // the layer over the text holding the focus box
+        layer: null,
+        // the box's four rounded corners and four straight sides
+        corners: {},
+        sides: {},
+    };
+    // each word of the text: its element and its characters
+    words = [];
+    // the box around each word, relative to the text; measured when the text plays
+    boxes = [];
+    // where the box is drawn now, tweened from word to word
+    box = {x: 0, y: 0, width: 0, height: 0};
+    // the outline's thickness and corner radius for the text's size (px)
+    outline = {stroke: 2, radius: 4};
+    // the word the box is on, by its index
+    reading = 0;
+    timeline = null;
+
+    constructor(el) {
+        const lines = [...el.querySelectorAll('[data-line]')].filter(line => line.textContent.trim());
+        // Long passages and reduced motion keep their original, readable markup.
+        if (!lines.length || el.textContent.length > 1200 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const idle = () => {};
+            const marked = lines.filter(line => !line.classList.contains('is-ready'));
+            marked.forEach(line => line.classList.add('is-ready'));
+            Object.assign(this, {play: idle, reset: idle, show: idle, refresh: idle,
+                destroy: () => marked.forEach(line => line.classList.remove('is-ready'))});
+            return;
+        }
+        // marks the element, so this effect's styles apply to it and nothing else
+        el.dataset.effect = 'screen-reader';
+        this.DOM.el = el;
+
+        lines.forEach(line => {
+            const split = SplitText.create(line, {
+                type: 'words, chars',
+                wordsClass: 'word',
+                charsClass: 'char',
+            });
+            this.splits.push(split);
+            split.words.forEach(wordEl => {
+                this.words.push({el: wordEl, chars: [...wordEl.querySelectorAll('.char')]});
+            });
+            this.DOM.chars.push(...split.chars);
+            line.classList.add('is-ready');
+        });
+
+        // The focus box, drawn from eight pieces so its outline keeps one thickness (see the CSS)
+        this.DOM.layer = document.createElement('div');
+        this.DOM.layer.className = 'focus';
+        this.DOM.layer.setAttribute('aria-hidden', 'true');
+        const piece = (kind, name) => {
+            const span = document.createElement('span');
+            span.className = `focus__${kind} focus__${kind}--${name}`;
+            this.DOM.layer.append(span);
+            return span;
+        };
+        this.DOM.corners = {
+            topLeft: piece('corner', 'top-left'),
+            topRight: piece('corner', 'top-right'),
+            bottomLeft: piece('corner', 'bottom-left'),
+            bottomRight: piece('corner', 'bottom-right'),
+        };
+        this.DOM.sides = {
+            top: piece('side', 'top'),
+            bottom: piece('side', 'bottom'),
+            left: piece('side', 'left'),
+            right: piece('side', 'right'),
+        };
+        el.append(this.DOM.layer);
+
+        this.reset();
+    }
+
+    // Measures the outline for the text's size, and the box around each
+    // word: its line, with room either side, and the outline outside that
+    measure() {
+        const textRect = this.DOM.el.getBoundingClientRect();
+        const em = parseFloat(getComputedStyle(this.DOM.el).fontSize);
+        // a whole number of pixels, so the straight sides are as thick as the corners
+        const stroke = Math.round(Math.max(settings.thinnest, em * settings.stroke));
+        const radius = Math.max(stroke, em * settings.radius);
+        this.outline = {stroke, radius};
+
+        const side = em * settings.room + stroke;
+        this.boxes = this.words.map(word => {
+            const rect = word.el.getBoundingClientRect();
+            return {
+                x: rect.left - textRect.left - side,
+                y: rect.top - textRect.top - stroke,
+                width: rect.width + side * 2,
+                height: rect.height + stroke * 2,
+            };
+        });
+        this.DOM.layer.style.setProperty('--stroke', `${stroke}px`);
+        this.DOM.layer.style.setProperty('--radius', `${radius}px`);
+
+    }
+
+    // Where the box goes to sit around a word, read as it sets off, so it
+    // fits the word as the text is laid out then
+    fit(index) {
+        return {
+            x: () => this.boxes[index].x,
+            y: () => this.boxes[index].y,
+            width: () => this.boxes[index].width,
+            height: () => this.boxes[index].height,
+        };
+    }
+
+    // Draws the box where it is now: the corners move to its corners and the
+    // sides stretch between them
+    draw() {
+        const {x, y, width, height} = this.box;
+        const {stroke, radius} = this.outline;
+        const {corners, sides} = this.DOM;
+        const right = x + width;
+        const bottom = y + height;
+        const set = (piece, left, top, stretch = '') => {
+            piece.style.transform = `translate(${left}px, ${top}px)${stretch}`;
+        };
+
+        set(corners.topLeft, x, y);
+        set(corners.topRight, right - radius, y);
+        set(corners.bottomLeft, x, bottom - radius);
+        set(corners.bottomRight, right - radius, bottom - radius);
+
+        const across = ` scaleX(${Math.max(0, width - radius * 2 + OVERLAP * 2) / SIDE})`;
+        const down = ` scaleY(${Math.max(0, height - radius * 2 + OVERLAP * 2) / SIDE})`;
+        set(sides.top, x + radius - OVERLAP, y, across);
+        set(sides.bottom, x + radius - OVERLAP, bottom - stroke, across);
+        set(sides.left, x, y + radius - OVERLAP, down);
+        set(sides.right, right - stroke, y + radius - OVERLAP, down);
+    }
+
+    // Measures again after a resize and puts the box back around the word it's on
+    refresh() {
+        this.measure();
+        const box = this.boxes[this.reading];
+        if (!box) return;
+        Object.assign(this.box, box);
+        this.draw();
+    }
+
+    play() {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return this.show();
+        this.reset();
+        if (!this.words.length) return;
+        this.measure();
+
+        // the pace for the text's size
+        const em = parseFloat(getComputedStyle(this.DOM.el).fontSize);
+        const {small, big} = settings;
+        const pace = key =>
+            gsap.utils.mapRange(small.size, big.size, small[key], big[key], gsap.utils.clamp(small.size, big.size, em));
+        const [word, letter, move, stagger, reveal] = ['word', 'letter', 'move', 'stagger', 'reveal'].map(pace);
+
+        // The box shows up around the first word, a little larger, and fades
+        // in as it shrinks to fit
+        const grow = em * settings.grow;
+        const first = this.boxes[0];
+        Object.assign(this.box, {
+            x: first.x - grow,
+            y: first.y - grow,
+            width: first.width + grow * 2,
+            height: first.height + grow * 2,
+        });
+        this.draw();
+        this.timeline = gsap
+            .timeline()
+            .to(this.DOM.layer, {autoAlpha: 1, duration: settings.appear, ease: 'power1.out'}, 0)
+            .to(
+                this.box,
+                {...this.fit(0), duration: settings.appear, ease: 'power2.out', onUpdate: () => this.draw()},
+                0,
+            );
+
+        // Then reads the text, a word at a time
+        let time = settings.appear;
+        this.words.forEach(({chars}, index) => {
+            // it glides on to the next word, stretching or shrinking to fit it
+            if (index > 0) {
+                this.timeline.to(
+                    this.box,
+                    {
+                        ...this.fit(index),
+                        duration: move,
+                        ease: 'power2.inOut',
+                        onStart: () => (this.reading = index),
+                        onUpdate: () => this.draw(),
+                    },
+                    time,
+                );
+                time += move;
+            }
+            // as it lands, the word's letters appear quickly from left to right
+            this.timeline.to(chars, {opacity: 1, duration: reveal, stagger, ease: 'power1.out'}, time);
+            // and it stays as long as the word takes to say
+            time += word + letter * chars.length;
+        });
+
+        // After the last word, the box fades
+        this.timeline.to(this.DOM.layer, {autoAlpha: 0, duration: settings.fade, ease: 'power1.inOut'}, time);
+    }
+
+    reset() {
+        this.timeline?.kill();
+        gsap.set(this.DOM.chars, {clearProps: 'opacity'});
+        gsap.set(this.DOM.layer, {autoAlpha: 0});
+        this.reading = 0;
+    }
+
+    // The whole text at once, for reduced motion
+    show() {
+        this.timeline?.kill();
+        gsap.set(this.DOM.chars, {opacity: 1});
+        gsap.set(this.DOM.layer, {autoAlpha: 0});
+    }
+
+    destroy() {
+        if (!this.DOM.el) return;
+        this.show();
+        this.DOM.layer.remove();
+        this.splits.forEach(split => {
+            split.revert();
+            split.elements[0].classList.remove('is-ready');
+        });
+        this.splits = [];
+        delete this.DOM.el.dataset.effect;
+        this.words = [];
+        this.boxes = [];
+        this.timeline = null;
+        this.DOM = {el: null};
+    }
+}
+
+return new ScreenReader(element);
+});
+</script></body></html>

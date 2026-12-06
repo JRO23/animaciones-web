@@ -1,0 +1,120 @@
+<!doctype html>
+<!--
+Del mosaico a la banda
+Una retícula compacta se abre hasta formar una banda fotográfica.
+Uso: Pasar de una vista general a una selección editorial.
+Fuente: https://github.com/codrops/ScrollBasedLayoutAnimations (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger + Flip.
+Adaptación: Modifica los dos diseños de .cf-grid y la distancia de .cf-track. Ajusta la paleta y el tiempo en .cf-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+ScrollBasedLayoutAnimations · Copyright (c) 2009 - 2022 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Del mosaico a la banda · Recetas de movimiento</title>
+<style>
+/* CSS */
+.cf-page {margin:0}
+.cf-root {
+  --cf-paper:#edece2; --cf-ink:#20281f; --cf-accent:#bada5c; --cf-ms:800;
+  --cf-time:calc(var(--cf-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--cf-paper); color:var(--cf-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.cf-root *, .cf-root *::before, .cf-root *::after {box-sizing:border-box}
+.cf-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.cf-root img {display:block; max-width:100%; object-fit:cover; background:var(--cf-accent)}
+.cf-root a {color:inherit}
+.cf-root button {font:inherit; cursor:pointer}
+.cf-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.cf-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.cf-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.cf-head p {max-width:58ch; margin:.65rem 0}
+.cf-demo {max-width:78rem; margin:auto}
+.cf-action {border:1px solid currentColor; color:var(--cf-ink); background:var(--cf-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.cf-track {--cf-travel:175svh; height:var(--cf-travel)}
+.cf-sticky {position:sticky; top:0; height:90svh; display:grid; align-items:center; justify-items:center}
+.cf-grid {width:66%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1vw}
+.cf-grid img {width:100%; height:clamp(6rem,18vw,24vh)}
+.cf-grid.cf-wide {width:100%; grid-template-columns:repeat(4,minmax(0,1fr))}
+.cf-wide img {height:clamp(10rem,32vw,58vh)}
+@media (prefers-reduced-motion:reduce) {.cf-track,.cf-sticky {height:auto}}
+@media (prefers-reduced-motion:reduce) {
+  .cf-root *, .cf-root *::before, .cf-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="cf-page">
+<!-- HTML -->
+<main class="cf-root">
+<header class="cf-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Del mosaico a la banda</h1>
+  <p>Una retícula compacta se abre hasta formar una banda fotográfica.</p>
+</header>
+<div class="cf-demo">
+<div class="cf-track"><div class="cf-sticky"><div class="cf-grid"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async"></div></div></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.cf-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const ready = window.gsap && window.ScrollTrigger && window.Flip;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger, Flip);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const grid = q('.cf-grid');
+    const photos = all('.cf-grid img');
+    let flip;
+    function measure() {
+      flip?.kill();
+      gsap.set(photos, {clearProps:'transform,width,height'});
+      grid.classList.add('cf-wide');
+      const wide = Flip.getState(photos);
+      grid.classList.remove('cf-wide');
+      flip = Flip.to(wide, {scale:true, ease:'none', paused:true});
+    }
+    measure();
+    const trigger = ScrollTrigger.create({trigger:q('.cf-track'), start:'top top', end:'clamp(bottom 90%)',
+      onRefreshInit:measure, onRefresh:self => flip.progress(self.progress), onUpdate:self => flip.progress(self.progress)});
+    return () => { trigger.kill(); flip.kill(); gsap.set(photos, {clearProps:'transform,width,height'}); };
+  });
+})();
+</script>
+</body>
+</html>

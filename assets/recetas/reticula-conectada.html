@@ -1,0 +1,118 @@
+<!doctype html>
+<!--
+Retícula conectada
+Las fotos crecen desde una esquina compartida y la imagen interior pierde su aumento.
+Uso: Encadenar estudios de caso en un portafolio.
+Fuente: https://github.com/codrops/ConnectedGrid (MIT)
+Fuente: https://github.com/codrops/ScrollAnimationsGrid (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger.
+Adaptación: Cambia las fotos de .rc-tile y alterna el origen de cada fila. Ajusta la paleta y el tiempo en .rc-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+ConnectedGrid · Copyright (c) 2009 - 2026 [Codrops](https://tympanus.net/codrops)
+ScrollAnimationsGrid · Copyright (c) 2009 - 2026 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retícula conectada · Recetas de movimiento</title>
+<style>
+/* CSS */
+.rc-page {margin:0}
+.rc-root {
+  --rc-paper:#edece2; --rc-ink:#20281f; --rc-accent:#bada5c; --rc-ms:800;
+  --rc-time:calc(var(--rc-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--rc-paper); color:var(--rc-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.rc-root *, .rc-root *::before, .rc-root *::after {box-sizing:border-box}
+.rc-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.rc-root img {display:block; max-width:100%; object-fit:cover; background:var(--rc-accent)}
+.rc-root a {color:inherit}
+.rc-root button {font:inherit; cursor:pointer}
+.rc-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.rc-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.rc-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.rc-head p {max-width:58ch; margin:.65rem 0}
+.rc-demo {max-width:78rem; margin:auto}
+.rc-action {border:1px solid currentColor; color:var(--rc-ink); background:var(--rc-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.rc-demo {display:grid; grid-template-columns:1fr 1fr; padding:8vh 0 30vh; align-items:start}
+.rc-step {grid-column:1; min-width:0}
+.rc-step:nth-child(even) {grid-column:2}
+.rc-tile {position:relative; overflow:hidden; margin:0; grid-column:1; background:var(--rc-accent)}
+.rc-step + .rc-step {grid-row:var(--rc-row)}
+.rc-tile img {width:100%; height:clamp(11rem,32vw,27rem)}
+.rc-tile figcaption {padding:.55rem; font-family:ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce) {
+  .rc-root *, .rc-root *::before, .rc-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="rc-page">
+<!-- HTML -->
+<main class="rc-root">
+<header class="rc-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Retícula conectada</h1>
+  <p>Las fotos crecen desde una esquina compartida y la imagen interior pierde su aumento.</p>
+</header>
+<div class="rc-demo">
+<div class="rc-step" style="--rc-row:1"><figure class="rc-tile"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Estudio de paisaje · 1</figcaption></figure></div>
+<div class="rc-step" style="--rc-row:2"><figure class="rc-tile"><img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Estudio de paisaje · 2</figcaption></figure></div>
+<div class="rc-step" style="--rc-row:3"><figure class="rc-tile"><img src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Estudio de paisaje · 3</figcaption></figure></div>
+<div class="rc-step" style="--rc-row:4"><figure class="rc-tile"><img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Estudio de paisaje · 4</figcaption></figure></div>
+<div class="rc-step" style="--rc-row:5"><figure class="rc-tile"><img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Estudio de paisaje · 5</figcaption></figure></div>
+<div class="rc-step" style="--rc-row:6"><figure class="rc-tile"><img src="https://picsum.photos/id/1022/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Estudio de paisaje · 6</figcaption></figure></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.rc-root');
+  const all = selector => [...root.querySelectorAll(selector)];
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--rc-ms'));
+  const ready = window.gsap && window.ScrollTrigger;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    all('.rc-step').forEach((step, i) => {
+      const tile = step.querySelector('.rc-tile');
+      const corner = i % 2 ? '0% 0%' : '100% 0%';
+      const tl = gsap.timeline({scrollTrigger:{trigger:step, start:'top 96%', end:'top 45%', scrub:ms / 2400}});
+      tl.from(tile, {scale:.08, transformOrigin:corner, ease:'power3.out'})
+        .from(tile.querySelector('img'), {scale:4, transformOrigin:corner, ease:'power2.out'}, 0);
+      gsap.to(step.querySelector('img'), {scale:0, transformOrigin:i % 2 ? '100% 100%' : '0% 100%',
+        ease:'none', immediateRender:false,
+        scrollTrigger:{trigger:step, start:'top top', end:'bottom top', scrub:ms / 2400}});
+    });
+  });
+})();
+</script>
+</body>
+</html>

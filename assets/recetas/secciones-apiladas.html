@@ -1,0 +1,108 @@
+<!doctype html>
+<!--
+Capítulos apilados
+Cada capítulo cubre al anterior mientras su fotografía retrocede.
+Uso: Presentar tres etapas de un servicio o tres piezas de una colección.
+Fuente: https://github.com/codrops/StickySections (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger.
+Adaptación: Edita las secciones .ap-panel y el desplazamiento yPercent. Ajusta la paleta y el tiempo en .ap-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+StickySections · Copyright (c) 2009 - 2022 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capítulos apilados · Recetas de movimiento</title>
+<style>
+/* CSS */
+.ap-page {margin:0}
+.ap-root {
+  --ap-paper:#edece2; --ap-ink:#20281f; --ap-accent:#bada5c; --ap-ms:800;
+  --ap-time:calc(var(--ap-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--ap-paper); color:var(--ap-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.ap-root *, .ap-root *::before, .ap-root *::after {box-sizing:border-box}
+.ap-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.ap-root img {display:block; max-width:100%; object-fit:cover; background:var(--ap-accent)}
+.ap-root a {color:inherit}
+.ap-root button {font:inherit; cursor:pointer}
+.ap-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.ap-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.ap-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.ap-head p {max-width:58ch; margin:.65rem 0}
+.ap-demo {max-width:78rem; margin:auto}
+.ap-action {border:1px solid currentColor; color:var(--ap-ink); background:var(--ap-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.ap-panel {position:relative; min-height:76svh; display:grid; align-items:end; overflow:hidden; background:var(--ap-ink); color:white; isolation:isolate}
+.ap-panel img {position:absolute; inset:0; height:100%; width:100%; z-index:-1; filter:brightness(.65)}
+.ap-panel h2 {padding:5%; margin:0; font:clamp(3rem,9vw,8rem)/1 Georgia,serif}
+@media (prefers-reduced-motion:no-preference) {.ap-panel {position:sticky; top:0}}
+.ap-demo {padding-bottom:12svh}
+@media (prefers-reduced-motion:reduce) {
+  .ap-root *, .ap-root *::before, .ap-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="ap-page">
+<!-- HTML -->
+<main class="ap-root">
+<header class="ap-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Capítulos apilados</h1>
+  <p>Desplázate por las tres etapas del taller.</p>
+</header>
+<div class="ap-demo">
+<section class="ap-panel"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"><h2>La cantera</h2></section>
+<section class="ap-panel"><img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async"><h2>El taller</h2></section>
+<section class="ap-panel"><img src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async"><h2>La pieza</h2></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.ap-root');
+  const all = selector => [...root.querySelectorAll(selector)];
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--ap-ms'));
+  const ready = window.gsap && window.ScrollTrigger;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const panels = all('.ap-panel');
+    panels.slice(0, -1).forEach((panel, index) => {
+      gsap.to(panel.querySelector('img'), {
+        yPercent:-15, scale:1.12, ease:'none',
+        scrollTrigger:{trigger:panels[index + 1], start:'top bottom', end:'top top', scrub:ms / 2400}
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

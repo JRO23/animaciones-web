@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+Una pieza, tres destinos
+Una sola fotografía viaja entre tres encuadres y cambia de escala.
+Uso: Seguir un producto desde su origen hasta la presentación final.
+Fuente: https://github.com/codrops/OneElementScroll (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger.
+Adaptación: Mueve y dimensiona los marcos .it-slot; la misma imagen recorre sus coordenadas. Ajusta la paleta y el tiempo en .it-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+OneElementScroll · Copyright (c) 2009 - 2024 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Una pieza, tres destinos · Recetas de movimiento</title>
+<style>
+/* CSS */
+.it-page {margin:0}
+.it-root {
+  --it-paper:#edece2; --it-ink:#20281f; --it-accent:#bada5c; --it-ms:800;
+  --it-time:calc(var(--it-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--it-paper); color:var(--it-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.it-root *, .it-root *::before, .it-root *::after {box-sizing:border-box}
+.it-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.it-root img {display:block; max-width:100%; object-fit:cover; background:var(--it-accent)}
+.it-root a {color:inherit}
+.it-root button {font:inherit; cursor:pointer}
+.it-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.it-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.it-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.it-head p {max-width:58ch; margin:.65rem 0}
+.it-demo {max-width:78rem; margin:auto}
+.it-action {border:1px solid currentColor; color:var(--it-ink); background:var(--it-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.it-route {position:relative}
+.it-slot:empty::after {content:""; display:block; width:100%; height:100%; background:var(--it-accent); opacity:.15}
+.it-panel {min-height:90svh; display:grid; align-content:center; justify-items:start}
+.it-panel:nth-child(2) {justify-items:end}
+.it-panel:nth-child(3) {justify-items:center}
+.it-slot {width:min(50%,26rem); aspect-ratio:4/3; border-radius:.4rem; outline:1px dashed currentColor}
+.it-panel:nth-child(2) .it-slot {width:min(68%,35rem)}
+.it-panel:nth-child(3) .it-slot {width:min(80%,42rem)}
+.it-slot img {width:100%; height:100%; border-radius:inherit; position:relative; z-index:1}
+.it-panel h2 {font:italic 2.2rem Georgia,serif}
+@media (prefers-reduced-motion:reduce) {.it-slot:empty {display:none}.it-panel {min-height:38svh}}
+@media (prefers-reduced-motion:reduce) {
+  .it-root *, .it-root *::before, .it-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="it-page">
+<!-- HTML -->
+<main class="it-root">
+<header class="it-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Una pieza, tres destinos</h1>
+  <p>Una sola fotografía viaja entre tres encuadres y cambia de escala.</p>
+</header>
+<div class="it-demo">
+<div class="it-route"><section class="it-panel"><h2>Origen</h2><div class="it-slot"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="Paisaje de la colección" decoding="async"></div></section>
+<section class="it-panel"><h2>Selección</h2><div class="it-slot"></div></section>
+<section class="it-panel"><h2>Edición</h2><div class="it-slot"></div></section></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.it-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--it-ms'));
+  const ready = window.gsap && window.ScrollTrigger;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const slots = all('.it-slot');
+    const photo = q('.it-slot img');
+    const offset = (slot, key) => slot.getBoundingClientRect()[key] - slots[0].getBoundingClientRect()[key];
+    const timeline = gsap.timeline({defaults:{ease:'sine.inOut'}, scrollTrigger:{
+      trigger:slots[0], start:'center center', endTrigger:slots.at(-1), end:'center center',
+      scrub:ms / 2400, invalidateOnRefresh:true
+    }});
+    slots.slice(1).forEach(slot => timeline.to(photo, {
+      x:() => offset(slot, 'left'), y:() => offset(slot, 'top'),
+      scale:() => slot.offsetWidth / slots[0].offsetWidth, transformOrigin:'0 0'
+    }));
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<!--
+Diapositivas a contramovimiento
+Dos marcos se deslizan en vertical mientras sus fotos se mueven en sentido contrario.
+Uso: Recorrer tres ambientes, espacios o destinos con controles manuales.
+Fuente: https://github.com/codrops/SlideshowAnimations (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Cambia las figuras de .dv-stage y el recorrido interior del 30 %. Ajusta la paleta y el tiempo en .dv-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+SlideshowAnimations · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diapositivas a contramovimiento · Recetas de movimiento</title>
+<style>
+/* CSS */
+.dv-page {margin:0}
+.dv-root {
+  --dv-paper:#f3ece5; --dv-ink:#302725; --dv-accent:#dfafa0; --dv-ms:800;
+  --dv-time:calc(var(--dv-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--dv-paper); color:var(--dv-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.dv-root *, .dv-root *::before, .dv-root *::after {box-sizing:border-box}
+.dv-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.dv-root img {display:block; max-width:100%; object-fit:cover; background:var(--dv-accent)}
+.dv-root a {color:inherit}
+.dv-root button {font:inherit; cursor:pointer}
+.dv-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.dv-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.dv-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.dv-head p {max-width:58ch; margin:.65rem 0}
+.dv-demo {max-width:78rem; margin:auto}
+.dv-action {border:1px solid currentColor; color:var(--dv-ink); background:var(--dv-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.dv-stage {position:relative; background:var(--dv-accent); overflow:hidden}
+.dv-slide {margin:0; position:relative; overflow:hidden}
+.dv-stage.dv-active {height:clamp(16rem,52svh,38rem)}
+.dv-active .dv-slide {position:absolute; inset:0}
+.dv-slide img {width:100%; height:100%; object-fit:cover}
+.dv-slide figcaption {position:absolute; bottom:1rem; left:1rem; padding:.25em .65em; background:var(--dv-paper); font:italic 2rem Georgia,serif}
+.dv-controls {display:flex; justify-content:space-between; align-items:center; gap:.3em; flex-wrap:wrap; margin:1em 0}
+.dv-controls button {background:transparent; color:inherit; border:1px solid; border-radius:2em; padding:.5em .8em; min-height:44px}
+@media (prefers-reduced-motion:reduce) {
+  .dv-root *, .dv-root *::before, .dv-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="dv-page">
+<!-- HTML -->
+<main class="dv-root">
+<header class="dv-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Diapositivas a contramovimiento</h1>
+  <p>Dos marcos se deslizan en vertical mientras sus fotos se mueven en sentido contrario.</p>
+</header>
+<div class="dv-demo">
+<div class="dv-stage"><figure class="dv-slide"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Valle</figcaption></figure>
+<figure class="dv-slide"><img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Páramo</figcaption></figure>
+<figure class="dv-slide"><img src="https://picsum.photos/id/1050/800/600" width="800" height="600" alt="" decoding="async"><figcaption>Costa</figcaption></figure></div>
+<div class="dv-controls"><button class="dv-prev" type="button">← Anterior</button><output aria-live="polite">1 / 3 · Valle</output><button class="dv-next" type="button">Siguiente →</button></div>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.dv-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--dv-ms'));
+  const slides = all('.dv-slide');
+  let current = 0, busy = false;
+  q('.dv-stage').classList.add('dv-active');
+  slides.forEach((slide,i) => { slide.hidden = i !== current; });
+  function move(el, from, to) {
+    return el.animate([{transform:'translateY('+from+'%)'}, {transform:'translateY('+to+'%)'}],
+      {duration:ms*1.8, easing:'cubic-bezier(.76,0,.24,1)', fill:'both'});
+  }
+  async function change(direction) {
+    if (busy) return;
+    busy = true;
+    const old = slides[current];
+    current = (current + direction + slides.length) % slides.length;
+    const next = slides[current];
+    next.hidden = false;
+    if (!motion.matches) {
+      const animations = [move(old,0,-100*direction), move(old.querySelector('img'),0,30*direction),
+        move(next,100*direction,0), move(next.querySelector('img'),-30*direction,0)];
+      await Promise.all(animations.map(a => a.finished));
+      old.hidden = true;
+      animations.forEach(a => a.cancel());
+    } else old.hidden = true;
+    q('output').textContent = (current+1)+' / '+slides.length+' · '+next.querySelector('figcaption').textContent;
+    busy = false;
+  }
+  q('.dv-prev').addEventListener('click', () => change(-1));
+  q('.dv-next').addEventListener('click', () => change(1));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+Volumen orgánico
+Una esfera ondula por sus normales y se retuerce suavemente hacia el puntero.
+Uso: Dar movimiento a la portada de un estudio de diseño o materiales.
+Fuente: https://github.com/codrops/WebGLBlobs (MIT)
+Dependencias: Three.js 0.170.0.
+Adaptación: Cambia los colores de los uniforms y las frecuencias y amplitudes del vertexShader. La esfera CSS es el respaldo. Ajusta la paleta y el tiempo en .vo-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+WebGLBlobs · Copyright (c) 2009 - 2020 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volumen orgánico · Recetas de movimiento</title>
+<style>
+/* CSS */
+.vo-page {margin:0}
+.vo-root {
+  --vo-paper:#181e29; --vo-ink:#f1eee6; --vo-accent:#a9c7e0; --vo-ms:800;
+  --vo-time:calc(var(--vo-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--vo-paper); color:var(--vo-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.vo-root *, .vo-root *::before, .vo-root *::after {box-sizing:border-box}
+.vo-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.vo-root img {display:block; max-width:100%; object-fit:cover; background:var(--vo-accent)}
+.vo-root a {color:inherit}
+.vo-root button {font:inherit; cursor:pointer}
+.vo-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.vo-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.vo-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.vo-head p {max-width:58ch; margin:.65rem 0}
+.vo-demo {max-width:78rem; margin:auto}
+.vo-action {border:1px solid currentColor; color:var(--vo-ink); background:var(--vo-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.vo-scene {position:relative; height:clamp(18rem,58svh,42rem); display:grid; place-items:center; background:#111925; overflow:hidden}
+.vo-fallback {width:min(47vw,32vh); aspect-ratio:1; border-radius:46% 54% 61% 39%; background:radial-gradient(ellipse at 32% 22%,#f1ba94,#91b3d8 31%,#414f78 64%,#1f293b 91%)}
+.vo-scene canvas {position:absolute; inset:0; width:100%; height:100%}
+.vo-action {margin-top:1em; color:var(--vo-paper)}
+@media (prefers-reduced-motion:reduce) {
+  .vo-root *, .vo-root *::before, .vo-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="vo-page">
+<!-- HTML -->
+<main class="vo-root">
+<header class="vo-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Volumen orgánico</h1>
+  <p>Una esfera ondula por sus normales y se retuerce suavemente hacia el puntero.</p>
+</header>
+<div class="vo-demo">
+<div class="vo-scene" role="img" aria-label="Volumen de cerámica azul con reflejos cálidos"><div class="vo-fallback"></div></div>
+<button type="button" class="vo-action" hidden>Pausar movimiento</button>
+</div>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+// JS
+const root = document.querySelector('.vo-root');
+const q = selector => root.querySelector(selector);
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const ms = parseFloat(getComputedStyle(root).getPropertyValue('--vo-ms'));
+const stage = q('.vo-scene'), control = q('button');
+let visible = false, started = false, synchronize;
+async function start() {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2', {alpha:true, antialias:true});
+  if (!context) return;
+  let THREE;
+  try { THREE = await import('three'); } catch { return; }
+  const renderer = new THREE.WebGLRenderer({canvas, context, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  stage.append(canvas);
+  q('.vo-fallback').hidden = true;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(39,1,.1,20);
+  camera.position.z = 3.85;
+  const uniforms = {time:{value:0}, cool:{value:new THREE.Color('#748fb8')}, warm:{value:new THREE.Color('#f1b490')}};
+  const material = new THREE.ShaderMaterial({uniforms,
+    vertexShader:`
+      uniform float time;
+      varying vec3 surface;
+      varying float wave;
+      void main() {
+        wave = sin(normal.x * 4.0 + time) * cos(normal.y * 3.0 - time * .6)
+             + .5 * sin(normal.z * 5.0 + time * .7);
+        vec3 p = position + normal * (.12 * wave);
+        float angle = .55 * sin(p.y * 2.6 + time * .5);
+        p.xz = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p.xz;
+        vec4 eye = modelViewMatrix * vec4(p, 1.0);
+        surface = eye.xyz;
+        gl_Position = projectionMatrix * eye;
+      }`,
+    fragmentShader:`
+      uniform vec3 cool, warm;
+      varying vec3 surface;
+      varying float wave;
+      void main() {
+        vec3 n = normalize(cross(dFdx(surface), dFdy(surface)));
+        vec3 l = normalize(vec3(-.6,.75,1.0));
+        float diffuse = max(dot(n,l),0.0);
+        float shine = pow(max(dot(reflect(-l,n),normalize(-surface)),0.0),24.0);
+        vec3 pigment = mix(cool,warm,smoothstep(.1,1.2,wave));
+        gl_FragColor = vec4(pigment*(.25+.8*diffuse)+shine*.45,1.0);
+        #include <colorspace_fragment>
+      }`
+  });
+  const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1,42), material);
+  scene.add(blob);
+  let frame = 0, previous = 0, paused = false, targetX = 0, targetY = 0;
+  function draw(now) {
+    frame = 0;
+    if (previous) uniforms.time.value += Math.min(now-previous,50)/ms*.48;
+    previous = now;
+    blob.rotation.x += (targetX-blob.rotation.x)*.04;
+    blob.rotation.y += (targetY-blob.rotation.y)*.04;
+    renderer.render(scene,camera);
+    if (visible && !paused && !motion.matches && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  synchronize = () => {
+    cancelAnimationFrame(frame); previous = 0;
+    control.hidden = motion.matches;
+    if (visible && !document.hidden) draw(performance.now());
+  };
+  control.addEventListener('click', () => {
+    paused = !paused; control.textContent = paused ? 'Reanudar movimiento' : 'Pausar movimiento'; synchronize();
+  });
+  stage.addEventListener('pointermove', e => {
+    const rect = stage.getBoundingClientRect();
+    targetY = ((e.clientX-rect.left)/rect.width-.5)*.9;
+    targetX = ((e.clientY-rect.top)/rect.height-.5)*.5;
+  });
+  new ResizeObserver(() => {
+    renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+    camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); synchronize();
+  }).observe(stage);
+  document.addEventListener('visibilitychange', synchronize);
+  synchronize();
+}
+function check() {
+  if (visible && !started && !motion.matches) { started = true; start(); }
+  synchronize?.();
+}
+new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; check(); }).observe(stage);
+motion.addEventListener('change', check);
+</script>
+</body>
+</html>

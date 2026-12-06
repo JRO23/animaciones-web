@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Galería de movimiento</title>
+<style>
+:root { color-scheme:dark; --bg:#151519; --panel:#1e1e24; --line:#3b3a44; --text:#f4eff5; --muted:#c2bac9; --lime:#d4f49d; font:16px/1.5 Inter,"Segoe UI",sans-serif; background:var(--bg); color:var(--text) }
+* { box-sizing:border-box } body,h1,h2,p,dl,dd { margin:0 } [hidden] { display:none!important }
+main { width:min(90%,96rem); margin:auto; padding:clamp(2rem,5vw,5rem) 0 5rem }
+.mast { display:flex; align-items:end; justify-content:space-between; gap:2rem; padding-bottom:2.1rem; border-bottom:1px solid var(--line) }
+.eyebrow,.meta,#results,.fields label,.total span { font:600 .75rem/1.5 ui-monospace,Consolas,monospace; letter-spacing:.06em }
+.eyebrow { color:var(--lime); text-transform:uppercase; margin-bottom:1rem }
+h1 { font:500 clamp(2.8rem,6.1vw,6.9rem)/.99 "Segoe UI",sans-serif; letter-spacing:-.065em; text-wrap:balance }
+h1 em { font-family:Georgia,serif; font-weight:400; color:#d7c7f1 }
+.total { text-align:right; display:grid; color:var(--muted) }
+.total strong { color:var(--lime); font:400 clamp(2.8rem,5vw,6rem)/.95 Georgia,serif; font-variant-numeric:tabular-nums }
+nav,.fields,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem }
+.filters { margin:1.5rem 0 } button,select,input,.actions a { font:inherit; color:inherit }
+button,select,.actions a { cursor:pointer }
+button { background:transparent; border:1px solid var(--line); border-radius:2rem; padding:.48rem .9rem }
+button[aria-pressed=true] { border-color:var(--lime); background:var(--lime); color:#17200f }
+button small { margin-left:.2rem; opacity:.82; font: .75rem ui-monospace,monospace }
+button:hover,select:hover,input:hover,.actions a:hover { border-color:#b7a7c9 }
+:focus-visible { outline:3px solid #d7b5ff; outline-offset:3px }
+.fields { gap:1rem; margin-top:1.5rem }.fields label { color:var(--muted); display:grid; gap:.4rem; min-width:0 }
+.search { flex:1 1 18rem }select,input { width:100%; min-height:2.8rem; background:#212128; border:1px solid var(--line); border-radius:.5rem; padding:.55rem .8rem; font:1rem "Segoe UI",sans-serif }
+input::placeholder { color:#aba4b3 }
+#results { margin:1.5rem 0 .8rem; color:var(--muted) }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr)); gap:1.25rem; align-items:stretch }
+article { min-width:0; overflow:hidden; border:1px solid var(--line); background:var(--panel); border-radius:1rem; display:flex; flex-direction:column }
+.preview { width:100%; aspect-ratio:16/9; position:relative; overflow:hidden; display:grid; place-items:center; background:#29262f; color:var(--muted); border-bottom:1px solid var(--line) }
+.rest { font:.78rem ui-monospace,monospace }.preview iframe { position:absolute; inset:0; width:200%; height:200%; border:0; transform:scale(.5); transform-origin:top left; background:var(--panel) }
+.info { display:flex; flex:1; flex-direction:column; align-items:stretch; padding:clamp(1rem,2vw,1.55rem) }
+.meta { display:flex; gap:.8rem; align-items:center; justify-content:space-between; color:#d5c5ea }
+.new { color:var(--lime); background:#323d28; padding:.12rem .5rem; border-radius:2rem; font:600 .7rem/1.55 "Segoe UI",sans-serif }
+h2 { font:500 clamp(1.45rem,2.3vw,2.05rem)/1.15 Georgia,serif; margin:.8rem 0 .5rem; letter-spacing:-.025em }
+.description,dd { color:var(--muted) }dl { margin:1rem 0 1.4rem; font-size:.88rem }dt { font-weight:600; margin-top:.5rem }
+.actions { margin-top:auto; padding-top:.9rem; border-top:1px solid var(--line); gap:.7rem 1.2rem }
+a { color:var(--lime); text-underline-offset:.24em }.actions a { font-size:.87rem; font-weight:600; text-decoration:none }
+.actions a:first-child { color:var(--lime) }.actions a:hover { text-decoration:underline }
+.feature { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border-color:#766784 }
+.notice { display:grid; align-content:center; gap:.6rem; padding:1.5rem; background:#29262f; color:#ded1eb }.notice code { overflow-wrap:anywhere }
+.feature .info { background:#292530 }
+details { margin-bottom:1.2rem }summary { cursor:pointer }ul { display:flex; flex-wrap:wrap; gap:.5rem; padding:0; list-style:none }
+li { border:1px solid #554d5d; padding:.2rem .5rem; border-radius:.35rem; font:.82rem/1.6 ui-monospace,monospace }
+#empty { padding:3rem 1rem; text-align:center; border:1px dashed var(--line); border-radius:.8rem }#empty button { margin-top:1rem }
+@media(max-width:48rem) { .feature { display:flex } }
+@media(max-width:36rem) { main { width:92% }.mast { gap:.6rem }.total strong { font-size:2.45rem }.fields label { width:100% }nav { gap:.4rem }nav button { font-size:.85rem } }
+</style></head>
+<body><main>
+<header class="mast"><div><p class="eyebrow">Animaciones web</p><h1>Galería de <em>movimiento</em></h1></div>
+<div class="total"><strong>76</strong><span>animaciones</span></div></header>
+<section aria-label="Filtros de la galería" class="filters">
+<nav aria-label="Filtrar por grupo"><button type="button" data-filter="-1" aria-pressed="true">Todas <small>76</small></button><button type="button" data-filter="0" aria-pressed="false">Recetas <small>36</small></button><button type="button" data-filter="1" aria-pressed="false">Texto letra a letra <small>19</small></button><button type="button" data-filter="2" aria-pressed="false">Transiciones entre páginas <small>21</small></button></nav>
+<div class="fields"><label class="search">Buscar<input type="search" placeholder="Buscar por nombre, uso o dependencia…" id="query"></label>
+<label>Categoría<select id="category"><option value="">Todas las categorías</option><option>3D/WebGL</option><option>Galerías y sliders</option><option>Hover/cursor/botones</option><option>Menús</option><option>Otros</option><option>Scroll</option><option>Texto</option><option>Transiciones de página</option></select></label></div>
+</section>
+<p id="results" role="status">76 animaciones</p>
+<section class="grid" aria-label="Animaciones"><article data-group="0" data-category="Hover/cursor/botones" class="">
+    <div class="preview" data-url="assets/recetas/boton-magnetico.html" aria-label="Vista previa de Botón magnético y cursor">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Hover/cursor/botones</span><span class="new" data-date="2026-12-02T23:03:27.554Z" hidden>Nuevo</span></div>
+      <h2>Botón magnético y cursor</h2><p class="description">El botón atrae su etiqueta y un aro sigue al puntero con inercia.</p>
+      <dl><dt>Uso</dt><dd>Dar énfasis al botón principal de una campaña.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/boton-magnetico.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/boton-magnetico.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Hover/cursor/botones" class="">
+    <div class="preview" data-url="assets/recetas/boton-particulas.html" aria-label="Vista previa de Botón que se deshace">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Hover/cursor/botones</span><span class="new" data-date="2026-12-02T23:03:27.590Z" hidden>Nuevo</span></div>
+      <h2>Botón que se deshace</h2><p class="description">El botón se desintegra de un lado al otro en pequeñas motas y vuelve a formarse.</p>
+      <dl><dt>Uso</dt><dd>Confirmar que se ha guardado un artículo en una lista.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/boton-particulas.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/boton-particulas.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Hover/cursor/botones" class="">
+    <div class="preview" data-url="assets/recetas/botones-hover.html" aria-label="Vista previa de Botones con efectos hover">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Hover/cursor/botones</span><span class="new" data-date="2026-12-06T18:39:55.069Z" hidden>Nuevo</span></div>
+      <h2>Botones con efectos hover</h2><p class="description">Veintiún botones de Codrops con barridos de tinta, marquesinas, cambios de silueta y trazos SVG.</p>
+      <dl><dt>Uso</dt><dd>Comparar los efectos y elegir un botón para una llamada a la acción.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/botones-hover.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/botones-hover.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Hover/cursor/botones" class="">
+    <div class="preview" data-url="assets/recetas/campo-de-codigo.html" aria-label="Vista previa de Campo de caracteres">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Hover/cursor/botones</span><span class="new" data-date="2026-12-02T23:03:27.699Z" hidden>Nuevo</span></div>
+      <h2>Campo de caracteres</h2><p class="description">Una ventana de glifos se descifra sobre la fotografía alrededor del puntero.</p>
+      <dl><dt>Uso</dt><dd>Presentar proyectos de tecnología o arte generativo.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/campo-de-codigo.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/campo-de-codigo.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Transiciones de página" class="">
+    <div class="preview" data-url="assets/recetas/transicion-por-capas.html" aria-label="Vista previa de Capas en relevo">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Transiciones de página</span><span class="new" data-date="2026-12-02T23:03:28.341Z" hidden>Nuevo</span></div>
+      <h2>Capas en relevo</h2><p class="description">Tres planos se superponen y la foto siguiente entra con un movimiento contrario al de su máscara.</p>
+      <dl><dt>Uso</dt><dd>Abrir el detalle de una pieza en un lookbook.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/transicion-por-capas.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/transicion-por-capas.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Scroll" class="">
+    <div class="preview" data-url="assets/recetas/secciones-apiladas.html" aria-label="Vista previa de Capítulos apilados">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Scroll</span><span class="new" data-date="2026-12-02T23:03:28.225Z" hidden>Nuevo</span></div>
+      <h2>Capítulos apilados</h2><p class="description">Cada capítulo cubre al anterior mientras su fotografía retrocede.</p>
+      <dl><dt>Uso</dt><dd>Presentar tres etapas de un servicio o tres piezas de una colección.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/secciones-apiladas.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/secciones-apiladas.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="3D/WebGL" class="">
+    <div class="preview" data-url="assets/recetas/carrusel-en-anillo.html" aria-label="Vista previa de Carrusel en anillo">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>3D/WebGL</span><span class="new" data-date="2026-12-02T23:03:27.748Z" hidden>Nuevo</span></div>
+      <h2>Carrusel en anillo</h2><p class="description">Las fotografías forman un cilindro que gira al desplazarse, arrastrar o usar las flechas.</p>
+      <dl><dt>Uso</dt><dd>Explorar una pequeña colección de piezas desde una portada.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/carrusel-en-anillo.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/carrusel-en-anillo.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Scroll" class="">
+    <div class="preview" data-url="assets/recetas/columnas-elasticas.html" aria-label="Vista previa de Columnas elásticas">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Scroll</span><span class="new" data-date="2026-12-02T23:03:27.807Z" hidden>Nuevo</span></div>
+      <h2>Columnas elásticas</h2><p class="description">Las columnas avanzan a distintas velocidades y las fotos se estiran al acelerar.</p>
+      <dl><dt>Uso</dt><dd>Dar ritmo a un archivo de viajes o a un catálogo editorial.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/columnas-elasticas.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/columnas-elasticas.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Transiciones de página" class="">
+    <div class="preview" data-url="assets/recetas/transicion-pagina-pixel.html" aria-label="Vista previa de Cortina de píxeles">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Transiciones de página</span><span class="new" data-date="2026-12-02T23:03:28.304Z" hidden>Nuevo</span></div>
+      <h2>Cortina de píxeles</h2><p class="description">Una ola diagonal de celdas tapa la vista antes de descubrir la siguiente.</p>
+      <dl><dt>Uso</dt><dd>Cambiar entre dos colecciones conservando un gesto gráfico.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/transicion-pagina-pixel.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/transicion-pagina-pixel.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Transiciones de página" class="">
+    <div class="preview" data-url="assets/recetas/transicion-tipo-cinetico.html" aria-label="Vista previa de Cortina tipográfica">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Transiciones de página</span><span class="new" data-date="2026-12-02T23:03:28.370Z" hidden>Nuevo</span></div>
+      <h2>Cortina tipográfica</h2><p class="description">Filas de texto se cruzan, giran un cuarto de vuelta y dan paso al artículo.</p>
+      <dl><dt>Uso</dt><dd>Entrar en una campaña o en una crónica editorial.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/transicion-tipo-cinetico.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/transicion-tipo-cinetico.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Scroll" class="">
+    <div class="preview" data-url="assets/recetas/costura-de-hilos.html" aria-label="Vista previa de Costura de hilos">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Scroll</span><span class="new" data-date="2026-12-02T23:03:27.847Z" hidden>Nuevo</span></div>
+      <h2>Costura de hilos</h2><p class="description">El borde inferior de una fotografía se deshilacha al subir y vuelve a tejerse al retroceder.</p>
+      <dl><dt>Uso</dt><dd>Unir una portada de materiales o textiles con la historia de su fabricación.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/costura-de-hilos.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/costura-de-hilos.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Scroll" class="">
+    <div class="preview" data-url="assets/recetas/costura-y-mascara.html" aria-label="Vista previa de Costura de paisaje">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Scroll</span><span class="new" data-date="2026-12-02T23:03:27.850Z" hidden>Nuevo</span></div>
+      <h2>Costura de paisaje</h2><p class="description">Una curva recorta la unión entre foto y papel; más abajo, un pliegue intercambia dos paisajes.</p>
+      <dl><dt>Uso</dt><dd>Conectar la portada de un destino con su itinerario.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/costura-y-mascara.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/costura-y-mascara.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Galerías y sliders" class="">
+    <div class="preview" data-url="assets/recetas/galeria-a-detalle.html" aria-label="Vista previa de Del índice al detalle">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Galerías y sliders</span><span class="new" data-date="2026-12-02T23:03:27.976Z" hidden>Nuevo</span></div>
+      <h2>Del índice al detalle</h2><p class="description">Las mismas miniaturas se reorganizan alrededor de una foto ampliada y permiten recorrer la serie.</p>
+      <dl><dt>Uso</dt><dd>Pasar de una colección de obras a la ficha de cada proyecto.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + Flip.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/galeria-a-detalle.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/galeria-a-detalle.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Scroll" class="">
+    <div class="preview" data-url="assets/recetas/reticula-cambio-formato.html" aria-label="Vista previa de Del mosaico a la banda">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Scroll</span><span class="new" data-date="2026-12-02T23:03:28.182Z" hidden>Nuevo</span></div>
+      <h2>Del mosaico a la banda</h2><p class="description">Una retícula compacta se abre hasta formar una banda fotográfica.</p>
+      <dl><dt>Uso</dt><dd>Pasar de una vista general a una selección editorial.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger + Flip.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/reticula-cambio-formato.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/reticula-cambio-formato.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Galerías y sliders" class="">
+    <div class="preview" data-url="assets/recetas/diapositivas-contramovimiento.html" aria-label="Vista previa de Diapositivas a contramovimiento">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Galerías y sliders</span><span class="new" data-date="2026-12-02T23:03:27.891Z" hidden>Nuevo</span></div>
+      <h2>Diapositivas a contramovimiento</h2><p class="description">Dos marcos se deslizan en vertical mientras sus fotos se mueven en sentido contrario.</p>
+      <dl><dt>Uso</dt><dd>Recorrer tres ambientes, espacios o destinos con controles manuales.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/diapositivas-contramovimiento.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/diapositivas-contramovimiento.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Texto" class="">
+    <div class="preview" data-url="assets/recetas/cartel-tipografico.html" aria-label="Vista previa de Fotografía entre letras">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-02T23:03:27.753Z" hidden>Nuevo</span></div>
+      <h2>Fotografía entre letras</h2><p class="description">Un paisaje se desplaza detrás de letras que forman una ventana.</p>
+      <dl><dt>Uso</dt><dd>Anunciar una colección o un destino con un cartel tipográfico.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/cartel-tipografico.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/cartel-tipografico.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Hover/cursor/botones" class="">
+    <div class="preview" data-url="assets/recetas/vista-previa-al-pasar.html" aria-label="Vista previa de Fotografías entre enlaces">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Hover/cursor/botones</span><span class="new" data-date="2026-12-02T23:03:28.398Z" hidden>Nuevo</span></div>
+      <h2>Fotografías entre enlaces</h2><p class="description">Una ficha sigue al puntero entre destinos; dentro del texto, otra foto se abre como un obturador.</p>
+      <dl><dt>Uso</dt><dd>Anticipar el contenido de categorías o de proyectos enlazados.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/vista-previa-al-pasar.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/vista-previa-al-pasar.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Scroll" class="">
+    <div class="preview" data-url="assets/recetas/marca-contextual.html" aria-label="Vista previa de Marca contextual">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Scroll</span><span class="new" data-date="2026-12-02T23:03:28.018Z" hidden>Nuevo</span></div>
+      <h2>Marca contextual</h2><p class="description">Una firma fija se repliega cuando una fotografía pasa por debajo y vuelve al salir.</p>
+      <dl><dt>Uso</dt><dd>Mantener la identidad de un estudio sin tapar sus proyectos.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/marca-contextual.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/marca-contextual.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Menús" class="">
+    <div class="preview" data-url="assets/recetas/menu-pegajoso.html" aria-label="Vista previa de Menú de miel">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Menús</span><span class="new" data-date="2026-12-02T23:03:28.095Z" hidden>Nuevo</span></div>
+      <h2>Menú de miel</h2><p class="description">Al despegarse una foto del menú fijo, un hilo de color se estira y se rompe.</p>
+      <dl><dt>Uso</dt><dd>Conectar el índice de una colección con sus capítulos.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/menu-pegajoso.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/menu-pegajoso.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Menús" class="">
+    <div class="preview" data-url="assets/recetas/menu-recorte-reversible.html" aria-label="Vista previa de Menú de recorte reversible">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Menús</span><span class="new" data-date="2026-12-02T23:03:28.140Z" hidden>Nuevo</span></div>
+      <h2>Menú de recorte reversible</h2><p class="description">Una cubierta de fotos se dispersa desde el centro mientras el menú se abre por un recorte.</p>
+      <dl><dt>Uso</dt><dd>Desplegar la navegación principal de un estudio visual.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/menu-recorte-reversible.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/menu-recorte-reversible.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Menús" class="">
+    <div class="preview" data-url="assets/recetas/menu-marquesina.html" aria-label="Vista previa de Menú marquesina">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Menús</span><span class="new" data-date="2026-12-02T23:03:28.051Z" hidden>Nuevo</span></div>
+      <h2>Menú marquesina</h2><p class="description">La fila activa se convierte en una cinta tipográfica continua.</p>
+      <dl><dt>Uso</dt><dd>Presentar categorías con nombres cortos en una tienda.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/menu-marquesina.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/menu-marquesina.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Hover/cursor/botones" class="">
+    <div class="preview" data-url="assets/recetas/rastro-de-fotos.html" aria-label="Vista previa de Rastro de fotografías">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Hover/cursor/botones</span><span class="new" data-date="2026-12-02T23:03:28.143Z" hidden>Nuevo</span></div>
+      <h2>Rastro de fotografías</h2><p class="description">Las fotos nacen bajo el puntero a intervalos de distancia y se encogen siguiendo su dirección.</p>
+      <dl><dt>Uso</dt><dd>Convertir la portada de un archivo fotográfico en una muestra explorable.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/rastro-de-fotos.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/rastro-de-fotos.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Texto" class="">
+    <div class="preview" data-url="assets/recetas/relevo-de-palabras.html" aria-label="Vista previa de Relevo de palabras">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-02T23:03:28.180Z" hidden>Nuevo</span></div>
+      <h2>Relevo de palabras</h2><p class="description">Un párrafo cede su lugar a otro con pequeños giros que nacen del centro.</p>
+      <dl><dt>Uso</dt><dd>Alternar dos testimonios o dos mensajes de campaña.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/relevo-de-palabras.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/relevo-de-palabras.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Scroll" class="">
+    <div class="preview" data-url="assets/recetas/reticula-conectada.html" aria-label="Vista previa de Retícula conectada">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Scroll</span><span class="new" data-date="2026-12-02T23:03:28.184Z" hidden>Nuevo</span></div>
+      <h2>Retícula conectada</h2><p class="description">Las fotos crecen desde una esquina compartida y la imagen interior pierde su aumento.</p>
+      <dl><dt>Uso</dt><dd>Encadenar estudios de caso en un portafolio.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/reticula-conectada.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/reticula-conectada.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="3D/WebGL" class="">
+    <div class="preview" data-url="assets/recetas/reticula-en-profundidad.html" aria-label="Vista previa de Retícula en profundidad">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>3D/WebGL</span><span class="new" data-date="2026-12-02T23:03:28.187Z" hidden>Nuevo</span></div>
+      <h2>Retícula en profundidad</h2><p class="description">Tres estudios de perspectiva hacen atravesar, plegar y girar fotografías con el scroll.</p>
+      <dl><dt>Uso</dt><dd>Abrir un archivo fotográfico con una secuencia espacial.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/reticula-en-profundidad.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/reticula-en-profundidad.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Galerías y sliders" class="">
+    <div class="preview" data-url="assets/recetas/revelado-pixelado.html" aria-label="Vista previa de Revelado por resolución">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Galerías y sliders</span><span class="new" data-date="2026-12-02T23:03:28.223Z" hidden>Nuevo</span></div>
+      <h2>Revelado por resolución</h2><p class="description">Al entrar en pantalla, una fotografía pasa por cinco resoluciones hasta quedar nítida.</p>
+      <dl><dt>Uso</dt><dd>Revelar imágenes secundarias de una colección de fotografía.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/revelado-pixelado.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/revelado-pixelado.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Hover/cursor/botones" class="">
+    <div class="preview" data-url="assets/recetas/doble-imagen-lookbook.html" aria-label="Vista previa de Reverso de una fotografía">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Hover/cursor/botones</span><span class="new" data-date="2026-12-02T23:03:27.930Z" hidden>Nuevo</span></div>
+      <h2>Reverso de una fotografía</h2><p class="description">Una abertura circular revela la segunda foto; una lámina se levanta para descubrir la ficha.</p>
+      <dl><dt>Uso</dt><dd>Mostrar un segundo acabado y los detalles de una pieza en una tienda.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/doble-imagen-lookbook.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/doble-imagen-lookbook.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Texto" class="">
+    <div class="notice" data-file-only><p>Esta receta importa módulos locales y necesita un servidor.</p><a href="?grupo=1">Ver las demos de texto en esta galería</a></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.456Z" hidden>Nuevo</span></div>
+      <h2>Taller de caracteres</h2><p class="description">Diecinueve formas de revelar una frase, en cuerpo de lectura y en titular.</p>
+      <dl><dt>Uso</dt><dd>Probar una entrada y elegirla para una pieza breve.</dd><dt>Dependencias</dt><dd>GSAP 3.13, SplitText, ScrollTrigger, Flip para Proofread y Lenis 1.3.30.</dd></dl>
+      
+      <div class="actions">
+      <a href="assets/recetas/texto-caracteres.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Texto" class="">
+    <div class="preview" data-url="assets/recetas/texto-descifrado.html" aria-label="Vista previa de Texto descifrado">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-02T23:03:28.266Z" hidden>Nuevo</span></div>
+      <h2>Texto descifrado</h2><p class="description">Un rótulo cambia de columna y se descifra al entrar en pantalla; otro simula una corrección al escribir.</p>
+      <dl><dt>Uso</dt><dd>Anunciar la apertura de inscripciones o una edición limitada.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/texto-descifrado.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/texto-descifrado.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Texto" class="">
+    <div class="preview" data-url="assets/recetas/textos-de-interfaz.html" aria-label="Vista previa de Textos de interfaz">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T23:08:51.890Z" hidden>Nuevo</span></div>
+      <h2>Textos de interfaz</h2><p class="description">Una batería marca la carga del plano, las butacas muestran su estado y los avisos se retiran tras la lectura.</p>
+      <dl><dt>Uso</dt><dd>Comunicar el avance de una carga y la disponibilidad de localidades.</dd><dt>Dependencias</dt><dd>Nativo.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/textos-de-interfaz.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/textos-de-interfaz.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Hover/cursor/botones" class="">
+    <div class="preview" data-url="assets/recetas/botones-y-subrayados.html" aria-label="Vista previa de Tinta y subrayado">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Hover/cursor/botones</span><span class="new" data-date="2026-12-02T23:03:27.629Z" hidden>Nuevo</span></div>
+      <h2>Tinta y subrayado</h2><p class="description">Un disco de tinta llena el botón y un subrayado sale por el extremo opuesto al de entrada.</p>
+      <dl><dt>Uso</dt><dd>Distinguir la acción principal del enlace secundario de una ficha.</dd><dt>Dependencias</dt><dd>Ninguna biblioteca externa.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/botones-y-subrayados.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/botones-y-subrayados.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Otros" class="">
+    <div class="preview" data-url="assets/recetas/tipografia-al-scroll.html" aria-label="Vista previa de Tipografía al scroll">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Otros</span><span class="new" data-date="2026-12-06T23:37:27.669Z" hidden>Nuevo</span></div>
+      <h2>Tipografía al scroll</h2><p class="description">Veintinueve entradas de letras y palabras de las dos demos de Codrops.</p>
+      <dl><dt>Uso</dt><dd>Elegir un revelado para un titular, una cita o un párrafo editorial.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger + SplitText + Lenis 1.3</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/tipografia-al-scroll.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/tipografia-al-scroll.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Texto" class="">
+    <div class="preview" data-url="assets/recetas/texto-al-scroll.html" aria-label="Vista previa de Tres entradas de texto">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-02T23:03:28.229Z" hidden>Nuevo</span></div>
+      <h2>Tres entradas de texto</h2><p class="description">Las letras ganan nitidez, se estiran al caer o resaltan una frase en perspectiva.</p>
+      <dl><dt>Uso</dt><dd>Destacar una promesa de marca, un material o un dato breve.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger + SplitText.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/texto-al-scroll.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/texto-al-scroll.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="Scroll" class="">
+    <div class="preview" data-url="assets/recetas/elemento-itinerante.html" aria-label="Vista previa de Una pieza, tres destinos">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Scroll</span><span class="new" data-date="2026-12-02T23:03:27.934Z" hidden>Nuevo</span></div>
+      <h2>Una pieza, tres destinos</h2><p class="description">Una sola fotografía viaja entre tres encuadres y cambia de escala.</p>
+      <dl><dt>Uso</dt><dd>Seguir un producto desde su origen hasta la presentación final.</dd><dt>Dependencias</dt><dd>GSAP 3.13 + ScrollTrigger.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/elemento-itinerante.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/elemento-itinerante.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="3D/WebGL" class="">
+    <div class="preview" data-url="assets/recetas/butaca-en-primera-persona.html" aria-label="Vista previa de Vista desde la butaca">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>3D/WebGL</span><span class="new" data-date="2026-12-02T23:03:27.698Z" hidden>Nuevo</span></div>
+      <h2>Vista desde la butaca</h2><p class="description">La cámara baja desde el plano general hasta la altura de los ojos de quien ocupa la butaca elegida.</p>
+      <dl><dt>Uso</dt><dd>Previsualizar localidades al reservar un auditorio o una sala.</dd><dt>Dependencias</dt><dd>Three.js 0.170.0.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/butaca-en-primera-persona.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/butaca-en-primera-persona.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="0" data-category="3D/WebGL" class="">
+    <div class="preview" data-url="assets/recetas/volumen-organico.html" aria-label="Vista previa de Volumen orgánico">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>3D/WebGL</span><span class="new" data-date="2026-12-02T23:03:28.449Z" hidden>Nuevo</span></div>
+      <h2>Volumen orgánico</h2><p class="description">Una esfera ondula por sus normales y se retuerce suavemente hacia el puntero.</p>
+      <dl><dt>Uso</dt><dd>Dar movimiento a la portada de un estudio de diseño o materiales.</dd><dt>Dependencias</dt><dd>Three.js 0.170.0.</dd></dl>
+      
+      <div class="actions"><a href="assets/recetas/volumen-organico.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/recetas/volumen-organico.html" download>Descargar receta</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/autocomplete.html" aria-label="Vista previa de Autocomplete">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.282Z" hidden>Nuevo</span></div>
+      <h2>Autocomplete</h2><p class="description">Las propuestas tenues cambian mientras avanza el cursor.</p>
+      <dl><dt>Uso</dt><dd>Una demostración de búsqueda o escritura predictiva.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/autocomplete.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/autocomplete.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/caustics.html" aria-label="Vista previa de Caustics">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:01:03.783Z" hidden>Nuevo</span></div>
+      <h2>Caustics</h2><p class="description">Los reflejos de agua se reúnen en contornos estables.</p>
+      <dl><dt>Uso</dt><dd>Un capítulo sobre el mar o la luz.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText · WebGL2</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/caustics.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/caustics.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/collaborators.html" aria-label="Vista previa de Collaborators">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.283Z" hidden>Nuevo</span></div>
+      <h2>Collaborators</h2><p class="description">Tres cursores de colores se reparten el texto.</p>
+      <dl><dt>Uso</dt><dd>Los créditos de un proyecto colectivo.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/collaborators.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/collaborators.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/cursorScramble.html" aria-label="Vista previa de Cursor Scramble">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.284Z" hidden>Nuevo</span></div>
+      <h2>Cursor Scramble</h2><p class="description">El cursor deja letras definitivas detrás de una franja de signos cambiantes.</p>
+      <dl><dt>Uso</dt><dd>Una hora de salida o un parte de radio.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/cursorScramble.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/cursorScramble.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/filament.html" aria-label="Vista previa de Filament">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:01:03.785Z" hidden>Nuevo</span></div>
+      <h2>Filament</h2><p class="description">Cada letra pasa de rojo a blanco y deja un halo cálido.</p>
+      <dl><dt>Uso</dt><dd>El rótulo nocturno de una sala.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText · WebGL2</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/filament.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/filament.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/findAll.html" aria-label="Vista previa de Find All">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.284Z" hidden>Nuevo</span></div>
+      <h2>Find All</h2><p class="description">Cada letra se ilumina a la vez en todas sus coincidencias.</p>
+      <dl><dt>Uso</dt><dd>La entrada a un buscador o un archivo.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/findAll.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/findAll.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/liveCaptions.html" aria-label="Vista previa de Live Captions">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.286Z" hidden>Nuevo</span></div>
+      <h2>Live Captions</h2><p class="description">Los grupos de palabras aparecen abajo y empujan las filas anteriores.</p>
+      <dl><dt>Uso</dt><dd>Una cita que evoque una retransmisión.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/liveCaptions.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/liveCaptions.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/loupe.html" aria-label="Vista previa de Loupe">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.287Z" hidden>Nuevo</span></div>
+      <h2>Loupe</h2><p class="description">Una lupa recorre las letras, las agranda y devuelve su tamaño.</p>
+      <dl><dt>Uso</dt><dd>El nombre de una pieza en un catálogo.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/loupe.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/loupe.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/multiCursor.html" aria-label="Vista previa de Multi-cursor">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.287Z" hidden>Nuevo</span></div>
+      <h2>Multi-cursor</h2><p class="description">Cada palabra recibe un cursor y se escribe a la vez que las demás.</p>
+      <dl><dt>Uso</dt><dd>Una cabecera sobre código o edición simultánea.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/multiCursor.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/multiCursor.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/overtype.html" aria-label="Vista previa de Overtype">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.288Z" hidden>Nuevo</span></div>
+      <h2>Overtype</h2><p class="description">El texto nuevo desplaza al anterior y sus letras caen.</p>
+      <dl><dt>Uso</dt><dd>Un cambio de fecha, estado o destino.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/overtype.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/overtype.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/photocopy.html" aria-label="Vista previa de Photocopy">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:01:03.812Z" hidden>Nuevo</span></div>
+      <h2>Photocopy</h2><p class="description">Los contornos gruesos y rotos recuperan la nitidez de la tinta.</p>
+      <dl><dt>Uso</dt><dd>La portada de un fanzine o de un archivo impreso.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText · WebGL2</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/photocopy.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/photocopy.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/photon.html" aria-label="Vista previa de Photon">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:01:03.814Z" hidden>Nuevo</span></div>
+      <h2>Photon</h2><p class="description">El ruido de puntos se concentra hasta dibujar cada letra.</p>
+      <dl><dt>Uso</dt><dd>El título de una serie de fotografía nocturna.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText · WebGL2</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/photon.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/photon.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/proofread.html" aria-label="Vista previa de Proofread">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.288Z" hidden>Nuevo</span></div>
+      <h2>Proofread</h2><p class="description">Un cursor regresa a las erratas y recoloca las letras.</p>
+      <dl><dt>Uso</dt><dd>Un título sobre escritura o edición.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText · Flip</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/proofread.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/proofread.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/screenReader.html" aria-label="Vista previa de Screen Reader">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.289Z" hidden>Nuevo</span></div>
+      <h2>Screen Reader</h2><p class="description">Un marco se ajusta a cada palabra al revelarla.</p>
+      <dl><dt>Uso</dt><dd>Una cita que necesite una guía visual de lectura.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/screenReader.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/screenReader.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/speedReader.html" aria-label="Vista previa de Speed Reader">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.289Z" hidden>Nuevo</span></div>
+      <h2>Speed Reader</h2><p class="description">Las palabras pasan por un punto de lectura y vuelan a su sitio.</p>
+      <dl><dt>Uso</dt><dd>Una frase corta que se leerá una palabra a la vez.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/speedReader.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/speedReader.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/swipe.html" aria-label="Vista previa de Swipe">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.420Z" hidden>Nuevo</span></div>
+      <h2>Swipe</h2><p class="description">Un trazo curvo sigue las filas del teclado y descubre una palabra.</p>
+      <dl><dt>Uso</dt><dd>La presentación de un teclado móvil.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/swipe.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/swipe.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/t9.html" aria-label="Vista previa de T9">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.291Z" hidden>Nuevo</span></div>
+      <h2>T9</h2><p class="description">Las pulsaciones recorren palabras que comparten teclas numéricas.</p>
+      <dl><dt>Uso</dt><dd>Una interfaz inspirada en los primeros móviles.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/t9.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/t9.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/telegram.html" aria-label="Vista previa de Telegram">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.291Z" hidden>Nuevo</span></div>
+      <h2>Telegram</h2><p class="description">Las palabras clave llegan juntas y se abren para recibir artículos y signos.</p>
+      <dl><dt>Uso</dt><dd>Un aviso breve en el que importa la primera lectura.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/telegram.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/telegram.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="1" data-category="Texto" class="">
+    <div class="preview" data-url="galeria/demos/voiceNote.html" aria-label="Vista previa de Voice Note">
+      <span class="rest">Vista previa en reposo</span></div>
+    <div class="info">
+      <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.455Z" hidden>Nuevo</span></div>
+      <h2>Voice Note</h2><p class="description">Las barras de una onda se contraen hasta convertirse en letras.</p>
+      <dl><dt>Uso</dt><dd>Una transcripción breve junto a un audio.</dd><dt>Dependencias</dt><dd>GSAP 3.13 · SplitText</dd></dl>
+      
+      <div class="actions"><a href="galeria/demos/voiceNote.html" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
+      <a href="assets/caracteres/js/voiceNote.js" target="_blank" rel="noopener">Ver archivo</a>
+      </div>
+    </div></article><article data-group="2" data-category="Transiciones de página" class="feature">
+    <div class="notice"><p>La demo de Interlude solo funciona con servidor porque carga la página siguiente al navegar.</p><p>Desde la raíz de la skill, ejecuta <code>npx http-server -c-1 assets</code> y abre <code>/interlude/demo/index.html</code> en la dirección que indique el servidor.</p></div>
+    <div class="info">
+      <div class="meta"><span>Transiciones de página</span><span class="new" data-date="2026-12-06T21:02:02.606Z" hidden>Nuevo</span></div>
+      <h2>Interlude · Atlas de paso</h2><p class="description">Un cuaderno fotográfico para recorrer las transiciones de Interlude en un sitio multipágina.</p>
+      <dl><dt>Uso</dt><dd>Elige una transición en la demo y sigue un enlace para verla entre dos páginas.</dd><dt>Dependencias</dt><dd>GSAP · Lenis · Three.js en los efectos WebGL</dd></dl>
+      <details open><summary>Transiciones (21)</summary><ul><li><a href="assets/interlude/transitions/carousel.js" target="_blank" rel="noopener">carousel</a> <span class="new" data-date="2026-12-06T21:02:02.603Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/channel.js" target="_blank" rel="noopener">channel</a> <span class="new" data-date="2026-12-06T21:02:02.604Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/circle.js" target="_blank" rel="noopener">circle</a> <span class="new" data-date="2026-12-06T21:02:02.602Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/columns.js" target="_blank" rel="noopener">columns</a> <span class="new" data-date="2026-12-06T21:02:02.605Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/corner.js" target="_blank" rel="noopener">corner</a> <span class="new" data-date="2026-12-06T21:02:02.605Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/cube.js" target="_blank" rel="noopener">cube</a> <span class="new" data-date="2026-12-06T21:02:02.598Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/curtain.js" target="_blank" rel="noopener">curtain</a> <span class="new" data-date="2026-12-06T21:02:02.599Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/dissolve.js" target="_blank" rel="noopener">dissolve</a> <span class="new" data-date="2026-12-06T21:02:02.599Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/dither.js" target="_blank" rel="noopener">dither</a> <span class="new" data-date="2026-12-06T21:02:02.600Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/frame.js" target="_blank" rel="noopener">frame</a> <span class="new" data-date="2026-12-06T21:02:02.601Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/ink.js" target="_blank" rel="noopener">ink</a> <span class="new" data-date="2026-12-06T21:02:02.601Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/particles.js" target="_blank" rel="noopener">particles</a> <span class="new" data-date="2026-12-06T21:02:02.606Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/peel.js" target="_blank" rel="noopener">peel</a> <span class="new" data-date="2026-12-06T21:02:02.591Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/slices.js" target="_blank" rel="noopener">slices</a> <span class="new" data-date="2026-12-06T21:02:02.592Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/slide-over.js" target="_blank" rel="noopener">slide-over</a> <span class="new" data-date="2026-12-06T21:02:02.592Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/spiral.js" target="_blank" rel="noopener">spiral</a> <span class="new" data-date="2026-12-06T21:02:02.593Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/stack.js" target="_blank" rel="noopener">stack</a> <span class="new" data-date="2026-12-06T21:02:02.594Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/tear.js" target="_blank" rel="noopener">tear</a> <span class="new" data-date="2026-12-06T21:02:02.594Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/typewriter.js" target="_blank" rel="noopener">typewriter</a> <span class="new" data-date="2026-12-06T21:02:02.595Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/velvet.js" target="_blank" rel="noopener">velvet</a> <span class="new" data-date="2026-12-06T21:02:02.596Z" hidden>Nuevo</span></li><li><a href="assets/interlude/transitions/wipe.js" target="_blank" rel="noopener">wipe</a> <span class="new" data-date="2026-12-06T21:02:02.597Z" hidden>Nuevo</span></li></ul></details>
+      <div class="actions">
+      <a href="assets/interlude/README.md" target="_blank" rel="noopener">Leer instrucciones</a>
+      <a href="assets/interlude/demo/index.html" target="_blank" rel="noopener" data-http-only hidden>Ver demo en vivo</a></div>
+    </div></article></section>
+<div id="empty" hidden><p>No hay animaciones que coincidan con tu búsqueda.</p><button type="button">Limpiar filtros</button></div>
+</main><script>(function client() {
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    document.querySelectorAll('[data-file-only]').forEach(el => { el.hidden = true; });
+    document.querySelectorAll('[data-http-only]').forEach(el => { el.hidden = false; });
+  }
+  const $ = selector => document.querySelector(selector);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const buttons = [...document.querySelectorAll('[data-filter]')];
+  const entries = [...document.querySelectorAll('article')].map(card => ({
+    card, preview:card.querySelector('.preview'), details:card.querySelector('details'),
+    variants:[...card.querySelectorAll('li')], text:normalize([
+      card.querySelector('h2').textContent, card.querySelector('.description').textContent,
+      card.querySelector('dl').textContent, card.dataset.category, card.querySelector('.actions a').getAttribute('href')
+    ].join(' '))
+  }));
+  const query = $('#query'), category = $('#category'), empty = $('#empty');
+  const params = new URLSearchParams(location.search);
+  query.value = params.get('q') || '';
+  category.value = params.get('categoria') || '';
+  let group = buttons.find(b => b.dataset.filter === params.get('grupo'))?.dataset.filter ?? '-1';
+  function normalize(value) {
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  }
+  function unload(preview) { preview.querySelector('iframe')?.remove(); }
+  function load(preview) {
+    if (motion.matches || document.hidden || preview.closest('article').hidden || preview.querySelector('iframe')) return;
+    const frame = document.createElement('iframe');
+    frame.title = preview.getAttribute('aria-label');
+    frame.loading = 'lazy';
+    frame.src = preview.dataset.url;
+    preview.append(frame);
+  }
+  const observer = new IntersectionObserver(changes => {
+    for (const change of changes) {
+      if (change.isIntersecting) load(change.target);
+      else unload(change.target);
+    }
+  });
+  function filter() {
+    const term = normalize(query.value.trim());
+    let count = 0;
+    for (const item of entries) {
+      const { card, preview, variants, details } = item;
+      const common = item.text.includes(term);
+      let matches = 0;
+      for (const variant of variants) {
+        variant.hidden = !common && !normalize(variant.querySelector('a').textContent).includes(term);
+        if (!variant.hidden) matches++;
+      }
+      if (details && term) details.open = matches > 0;
+      const visible = (group === '-1' || group === card.dataset.group) &&
+        (!category.value || category.value === card.dataset.category) && (common || matches > 0);
+      card.hidden = !visible;
+      if (visible) count += variants.length ? matches : 1;
+      if (!preview) continue;
+      if (visible && !motion.matches && !document.hidden) observer.observe(preview);
+      else { observer.unobserve(preview); unload(preview); }
+    }
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === group)));
+    $('#results').textContent = count + (count === 1 ? ' animación' : ' animaciones');
+    empty.hidden = count !== 0;
+  }
+  function change() {
+    const url = new URL(location.href);
+    for (const [name, value] of [['grupo', group === '-1' ? '' : group], ['q', query.value], ['categoria', category.value]]) {
+      if (value) url.searchParams.set(name, value);
+      else url.searchParams.delete(name);
+    }
+    if (location.protocol !== 'file:') history.replaceState(null, '', url);
+    filter();
+  }
+  buttons.forEach(b => b.onclick = () => { group = b.dataset.filter; change(); });
+  query.oninput = category.onchange = change;
+  empty.querySelector('button').onclick = () => { group = '-1'; query.value = category.value = ''; change(); query.focus(); };
+  motion.addEventListener('change', filter);
+  document.addEventListener('visibilitychange', filter);
+  filter();
+
+  function markRecent() {
+    const now = Date.now();
+    document.querySelectorAll('[data-date]').forEach(label => {
+      const age = now - Date.parse(label.dataset.date);
+      label.hidden = !(age >= 0 && age < 14 * 86400000);
+    });
+  }
+  markRecent();
+})();</script></body></html>

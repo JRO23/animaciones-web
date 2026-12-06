@@ -1,0 +1,28 @@
+/* The page remains fully visible until an intercepted navigation begins. */
+.interlude {
+  position: fixed;
+  inset: 0;
+  z-index: var(--interlude-z, 2147483646);
+  --interlude-fill: var(--interlude-color, #111);
+  overflow: clip;
+  isolation: isolate;
+  visibility: hidden;
+  pointer-events: none;
+}
+.interlude:not([data-state="idle"]) {
+  visibility: visible;
+  pointer-events: auto;
+  touch-action: none;
+}
+.interlude[data-state="covered"][data-cover="solid"],
+.interlude__panel { background: var(--interlude-fill); }
+.interlude__panel, .interlude__canvas { position: absolute; inset: 0; }
+.interlude__canvas { width: 100%; height: 100%; display: block; }
+[data-interlude-live] {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}

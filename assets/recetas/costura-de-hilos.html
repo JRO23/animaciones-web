@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+Costura de hilos
+El borde inferior de una fotografía se deshilacha al subir y vuelve a tejerse al retroceder.
+Uso: Unir una portada de materiales o textiles con la historia de su fabricación.
+Fuente: https://github.com/codrops/SeamTransitions (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Edita la foto y el número de hebras en .ch-fringe. La longitud depende del recorrido de la costura. Ajusta la paleta y el tiempo en .ch-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+SeamTransitions · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Costura de hilos · Recetas de movimiento</title>
+<style>
+/* CSS */
+.ch-page {margin:0}
+.ch-root {
+  --ch-paper:#edece2; --ch-ink:#20281f; --ch-accent:#bada5c; --ch-ms:800;
+  --ch-time:calc(var(--ch-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--ch-paper); color:var(--ch-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.ch-root *, .ch-root *::before, .ch-root *::after {box-sizing:border-box}
+.ch-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.ch-root img {display:block; max-width:100%; object-fit:cover; background:var(--ch-accent)}
+.ch-root a {color:inherit}
+.ch-root button {font:inherit; cursor:pointer}
+.ch-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.ch-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.ch-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.ch-head p {max-width:58ch; margin:.65rem 0}
+.ch-demo {max-width:78rem; margin:auto}
+.ch-action {border:1px solid currentColor; color:var(--ch-ink); background:var(--ch-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.ch-photo {position:relative}
+.ch-photo img {width:100%; height:68svh; object-position:50% 100%}
+.ch-fringe {position:absolute; inset:100% 0 auto; display:flex; align-items:flex-start; height:85px; overflow:hidden; pointer-events:none}
+.ch-fringe i {flex:1; height:100%; transform-origin:top; transform:scaleY(0); border-right:2px solid var(--ch-paper)}
+.ch-story {padding:18vh 3vw 55vh}
+.ch-story h2 {font:italic clamp(2.5rem,6vw,5rem)/1 Georgia,serif}
+@media (prefers-reduced-motion:reduce) {
+  .ch-root *, .ch-root *::before, .ch-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="ch-page">
+<!-- HTML -->
+<main class="ch-root">
+<header class="ch-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Costura de hilos</h1>
+  <p>El borde inferior de una fotografía se deshilacha al subir y vuelve a tejerse al retroceder.</p>
+</header>
+<div class="ch-demo">
+<div class="ch-photo"><img src="https://picsum.photos/id/1022/1000/650" width="1000" height="650" alt="Paisaje de la colección textil" decoding="async"><div class="ch-fringe" aria-hidden="true"></div></div>
+<section class="ch-story"><h2>Trama y urdimbre</h2><p>Un estudio de textura inspirado en los colores del paisaje.</p></section>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.ch-root');
+  const q = selector => root.querySelector(selector);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--ch-ms'));
+  const photo = q('.ch-photo img'), fringe = q('.ch-fringe');
+  const count = 96;
+  const strands = Array.from({length:count}, (_,i) => {
+    const strand = document.createElement('i');
+    strand.style.backgroundImage = 'url("'+photo.src+'")';
+    strand.style.backgroundSize = (count * 100)+'% 1800%';
+    strand.style.backgroundPosition = (i / (count-1) * 100)+'% 100%';
+    fringe.append(strand);
+    return strand;
+  });
+  let frame = 0, previousY = scrollY, sway = 0;
+  function draw() {
+    frame = 0;
+    const edge = fringe.getBoundingClientRect().top;
+    if (motion.matches || edge < -90 || edge > innerHeight) { fringe.style.visibility = 'hidden'; previousY = scrollY; return; }
+    fringe.style.visibility = 'visible';
+    const progress = Math.min(1, Math.max(0, 1-edge/innerHeight));
+    const follow = Math.min(1, 176/ms);
+    sway += (Math.max(-14,Math.min(14, scrollY-previousY))-sway)*follow;
+    previousY = scrollY;
+    strands.forEach((strand,i) => {
+      const length = .62 + .23*Math.sin(i*2.3) + .15*Math.cos(i*.21);
+      strand.style.transform = 'skewX('+sway*Math.sin(i*.2)+'deg) scaleY('+progress*length+')';
+    });
+    if (Math.abs(sway) > .08) frame = requestAnimationFrame(draw);
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
+  addEventListener('scroll', schedule, {passive:true});
+  addEventListener('resize', schedule);
+  motion.addEventListener('change', schedule);
+  draw();
+})();
+</script>
+</body>
+</html>

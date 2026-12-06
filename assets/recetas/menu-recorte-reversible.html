@@ -1,0 +1,136 @@
+<!doctype html>
+<!--
+Menú de recorte reversible
+Una cubierta de fotos se dispersa desde el centro mientras el menú se abre por un recorte.
+Uso: Desplegar la navegación principal de un estudio visual.
+Fuente: https://github.com/codrops/EaseReverseClipMenu (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Edita los enlaces de .mr-nav y los vectores de salida de las cuatro fotos. Ajusta la paleta y el tiempo en .mr-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+EaseReverseClipMenu · Copyright (c) 2009 - 2025 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menú de recorte reversible · Recetas de movimiento</title>
+<style>
+/* CSS */
+.mr-page {margin:0}
+.mr-root {
+  --mr-paper:#e7eee8; --mr-ink:#173529; --mr-accent:#a2cab4; --mr-ms:800;
+  --mr-time:calc(var(--mr-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--mr-paper); color:var(--mr-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.mr-root *, .mr-root *::before, .mr-root *::after {box-sizing:border-box}
+.mr-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.mr-root img {display:block; max-width:100%; object-fit:cover; background:var(--mr-accent)}
+.mr-root a {color:inherit}
+.mr-root button {font:inherit; cursor:pointer}
+.mr-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.mr-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.mr-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.mr-head p {max-width:58ch; margin:.65rem 0}
+.mr-demo {max-width:78rem; margin:auto}
+.mr-action {border:1px solid currentColor; color:var(--mr-ink); background:var(--mr-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.mr-stage {margin:1em 0; height:50svh; position:relative; isolation:isolate; overflow:hidden; background:var(--mr-ink)}
+.mr-cover,.mr-nav {position:absolute; inset:0; display:grid}
+.mr-cover {grid-template:1fr 1fr / 1fr 1fr}
+.mr-cover img {width:100%; height:100%; min-height:0}
+.mr-nav {align-content:center; justify-items:center; gap:.25rem; background:var(--mr-accent)}
+.mr-nav a {font:italic clamp(2rem,6vw,4.2rem)/1.2 Georgia,serif}
+.mr-root details {margin:.7rem 0}
+@media (prefers-reduced-motion:reduce) {
+  .mr-root *, .mr-root *::before, .mr-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="mr-page">
+<!-- HTML -->
+<main class="mr-root">
+<header class="mr-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Menú de recorte reversible</h1>
+  <p>Una cubierta de fotos se dispersa desde el centro mientras el menú se abre por un recorte.</p>
+</header>
+<div class="mr-demo">
+<button type="button" class="mr-action" aria-controls="mr-nav" aria-expanded="true">Cerrar menú</button>
+<div class="mr-stage"><div class="mr-cover" aria-hidden="true"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async"></div>
+<nav class="mr-nav" id="mr-nav" aria-label="Secciones"><a href="#mr-note-0">Trabajo</a>
+<a href="#mr-note-1">Estudio</a>
+<a href="#mr-note-2">Contacto</a></nav></div>
+<details id="mr-note-0"><summary>Trabajo seleccionado</summary><p>Arquitectura y fotografía de paisaje.</p></details>
+<details id="mr-note-1"><summary>Nuestro estudio</summary><p>Diseño editorial desde la montaña.</p></details>
+<details id="mr-note-2"><summary>Contactar al equipo</summary><p>Atendemos consultas de lunes a viernes.</p></details>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.mr-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--mr-ms'));
+  const control = q('button'), nav = q('nav');
+  let open = false;
+  const items = [[nav, [{clipPath:'inset(50%)'}, {clipPath:'inset(0%)'}]]];
+  all('.mr-cover img').forEach((photo, i) => {
+    const dx = i%2 ? 90 : -90, dy = i < 2 ? -85 : 85;
+    items.push([photo, [{transform:'none'}, {transform:'translate('+dx+'%,'+dy+'%) rotate('+dx/6+'deg)'}]]);
+  });
+  const animations = items.map(([el, frames], i) => {
+    const a = el.animate(frames, {duration:ms, delay:i ? 0 : ms*.12, fill:'both', easing:'cubic-bezier(.16,1,.3,1)'});
+    a.pause(); a.currentTime = 0; return a;
+  });
+  function sync(instant = false) {
+    nav.inert = !open;
+    control.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+    control.setAttribute('aria-expanded', String(open));
+    animations.forEach(a => {
+      if (instant || motion.matches) {
+        a.pause(); a.currentTime = open ? a.effect.getComputedTiming().endTime : 0;
+      } else {
+        a.playbackRate = open ? 1 : -1.45;
+        a.play();
+      }
+    });
+  }
+  sync(true);
+  control.addEventListener('click', () => { open = !open; sync(); });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && open) { open = false; control.focus(); sync(); }
+  });
+  all('.mr-nav a').forEach(link => link.addEventListener('click', () => {
+    const note = q(link.hash); note.open = true;
+    note.querySelector('summary').focus(); open = false; sync();
+  }));
+  motion.addEventListener('change', () => sync(true));
+})();
+</script>
+</body>
+</html>

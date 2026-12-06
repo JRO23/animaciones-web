@@ -1,0 +1,142 @@
+<!doctype html>
+<!--
+Cortina tipográfica
+Filas de texto se cruzan, giran un cuarto de vuelta y dan paso al artículo.
+Uso: Entrar en una campaña o en una crónica editorial.
+Fuente: https://github.com/codrops/KineticTypePageTransition (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Sustituye la palabra en .kc-band, el ángulo del rotor y la duración de las dos fases. Ajusta la paleta y el tiempo en .kc-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+KineticTypePageTransition · Copyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cortina tipográfica · Recetas de movimiento</title>
+<style>
+/* CSS */
+.kc-page {margin:0}
+.kc-root {
+  --kc-paper:#e8edf0; --kc-ink:#192735; --kc-accent:#a4c8e2; --kc-ms:800;
+  --kc-time:calc(var(--kc-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--kc-paper); color:var(--kc-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.kc-root *, .kc-root *::before, .kc-root *::after {box-sizing:border-box}
+.kc-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.kc-root img {display:block; max-width:100%; object-fit:cover; background:var(--kc-accent)}
+.kc-root a {color:inherit}
+.kc-root button {font:inherit; cursor:pointer}
+.kc-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.kc-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.kc-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.kc-head p {max-width:58ch; margin:.65rem 0}
+.kc-demo {max-width:78rem; margin:auto}
+.kc-action {border:1px solid currentColor; color:var(--kc-ink); background:var(--kc-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.kc-demo {position:relative; isolation:isolate; overflow:hidden}
+.kc-view {background:var(--kc-ink); color:var(--kc-paper); padding:clamp(1rem,3vw,2rem)}
+.kc-view div {position:relative}
+.kc-view img {width:100%; height:clamp(15rem,44svh,34rem); filter:brightness(.68)}
+.kc-view h2 {position:absolute; bottom:4%; left:3%; margin:0; color:white; font:clamp(2.2rem,7vw,6rem)/1 Georgia,serif}
+.kc-next {display:inline-block; padding:.8rem 0 .2rem; text-underline-offset:.25em}
+.kc-cover {position:absolute; inset:-1px; z-index:2; pointer-events:none; overflow:hidden}
+.kc-cover {background:var(--kc-accent); color:var(--kc-ink)}
+.kc-rotor {position:absolute; inset:-36%; display:grid; align-content:center}
+.kc-band {white-space:nowrap; font:900 clamp(3rem,9vw,8rem)/.84 system-ui,sans-serif; letter-spacing:-.07em}
+.kc-band:nth-child(even) {color:transparent; -webkit-text-stroke:1px var(--kc-ink)}
+@media (prefers-reduced-motion:reduce) {
+  .kc-root *, .kc-root *::before, .kc-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="kc-page">
+<!-- HTML -->
+<main class="kc-root">
+<header class="kc-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Cortina tipográfica</h1>
+  <p>Filas de texto se cruzan, giran un cuarto de vuelta y dan paso al artículo.</p>
+</header>
+<div class="kc-demo">
+<article class="kc-view" id="kc-valle"><div><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="Valle entre montañas" decoding="async"><h2 tabindex="-1">Valle abierto</h2></div><a class="kc-next" href="#kc-bosque">Visitar el bosque →</a></article>
+<article class="kc-view" id="kc-bosque"><div><img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="Bosque de montaña" decoding="async"><h2 tabindex="-1">Bosque húmedo</h2></div><a class="kc-next" href="#kc-valle">← Volver al valle</a></article>
+<div class="kc-cover" aria-hidden="true" hidden><div class="kc-rotor"><div class="kc-band">ATLAS · ATLAS · ATLAS · ATLAS · ATLAS</div>
+<div class="kc-band">ATLAS · ATLAS · ATLAS · ATLAS · ATLAS</div>
+<div class="kc-band">ATLAS · ATLAS · ATLAS · ATLAS · ATLAS</div>
+<div class="kc-band">ATLAS · ATLAS · ATLAS · ATLAS · ATLAS</div>
+<div class="kc-band">ATLAS · ATLAS · ATLAS · ATLAS · ATLAS</div>
+<div class="kc-band">ATLAS · ATLAS · ATLAS · ATLAS · ATLAS</div>
+<div class="kc-band">ATLAS · ATLAS · ATLAS · ATLAS · ATLAS</div>
+<div class="kc-band">ATLAS · ATLAS · ATLAS · ATLAS · ATLAS</div></div></div>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.kc-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--kc-ms'));
+  const views = all('.kc-view');
+  const cover = q('.kc-cover');
+  function destination() { return views.find(view => '#' + view.id === location.hash) || views[0]; }
+  let current = destination();
+  let running = false;
+  function show(view) {
+    views.forEach(panel => { panel.hidden = panel !== view; });
+    current = view;
+  }
+  show(current);
+  async function navigate() {
+    if (running || destination() === current) return;
+    running = true;
+    const swap = () => show(destination());
+    if (motion.matches) swap();
+    else await transition(swap);
+    current.querySelector('h2').focus({preventScroll:true});
+    running = false;
+    if (destination() !== current) navigate();
+  }
+  addEventListener('hashchange', navigate);
+  async function transition(swap) {
+    cover.hidden = false;
+    const rotor = q('.kc-rotor');
+    const total = ms * 2;
+    const easing = 'cubic-bezier(.65,0,.35,1)';
+    const spin = rotor.animate([{transform:'scale(1) rotate(0deg)'}, {transform:'scale(2.7) rotate(-90deg)'}], {duration:total, easing});
+    const bands = all('.kc-band').map((line, i) => line.animate([
+      {transform:'translateX(-18%)'}, {transform:'translateX(3%)', offset:.4}, {transform:'translateX(-68%)'}
+    ], {duration:total * .87, delay:i * total * .014, easing, fill:'both'}));
+    await cover.animate([{opacity:0},{opacity:1}], {duration:total * .25}).finished;
+    swap();
+    await spin.finished;
+    await cover.animate([{opacity:1},{opacity:0}], {duration:ms * .32}).finished;
+    cover.hidden = true;
+    bands.forEach(a => a.cancel());
+  }
+})();
+</script>
+</body>
+</html>

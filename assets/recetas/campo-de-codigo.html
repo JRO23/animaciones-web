@@ -1,0 +1,129 @@
+<!doctype html>
+<!--
+Campo de caracteres
+Una ventana de glifos se descifra sobre la fotografía alrededor del puntero.
+Uso: Presentar proyectos de tecnología o arte generativo.
+Fuente: https://github.com/codrops/AnimatedCodeBackground (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Edita el alfabeto de draw(), la separación entre glifos y la fotografía. Ajusta la paleta y el tiempo en .gc-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+AnimatedCodeBackground · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campo de caracteres · Recetas de movimiento</title>
+<style>
+/* CSS */
+.gc-page {margin:0}
+.gc-root {
+  --gc-paper:#f2ebdf; --gc-ink:#352d25; --gc-accent:#e4bb7f; --gc-ms:800;
+  --gc-time:calc(var(--gc-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--gc-paper); color:var(--gc-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.gc-root *, .gc-root *::before, .gc-root *::after {box-sizing:border-box}
+.gc-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.gc-root img {display:block; max-width:100%; object-fit:cover; background:var(--gc-accent)}
+.gc-root a {color:inherit}
+.gc-root button {font:inherit; cursor:pointer}
+.gc-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.gc-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.gc-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.gc-head p {max-width:58ch; margin:.65rem 0}
+.gc-demo {max-width:78rem; margin:auto}
+.gc-action {border:1px solid currentColor; color:var(--gc-ink); background:var(--gc-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.gc-preview {position:relative; display:block; margin:auto; width:min(100%,54rem); padding:0; border:0; background:var(--gc-ink)}
+.gc-preview img {width:100%; height:clamp(15rem,52svh,38rem)}
+.gc-preview canvas {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+@media (prefers-reduced-motion:reduce) {
+  .gc-root *, .gc-root *::before, .gc-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="gc-page">
+<!-- HTML -->
+<main class="gc-root">
+<header class="gc-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Campo de caracteres</h1>
+  <p>Mueve el puntero sobre la foto o pulsa para fijar el campo de caracteres.</p>
+</header>
+<div class="gc-demo">
+<button type="button" class="gc-preview" aria-label="Mostrar u ocultar el campo de caracteres" aria-pressed="false"><img src="https://picsum.photos/id/1067/800/600" width="800" height="600" alt="Fachada de un edificio" decoding="async"><canvas aria-hidden="true"></canvas></button>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.gc-root');
+  const q = selector => root.querySelector(selector);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--gc-ms'));
+  const card = q('button'), canvas = q('canvas'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  let x, y, visible = false, pinned = false, timer, tick = 0;
+  const step = 15;
+  function draw() {
+    clearTimeout(timer);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!visible && !pinned) return;
+    const radius = Math.min(120, canvas.width*.32);
+    const alphabet = '01<>+*{}:';
+    ctx.font = 'bold 13px monospace';
+    for (let row = Math.floor((y-radius)/step); row*step < y+radius; row++) {
+      for (let col = Math.floor((x-radius)/step); col*step < x+radius; col++) {
+        const dx = col*step-x, dy = row*step-y;
+        const alpha = Math.max(0, 1-Math.hypot(dx,dy)/radius);
+        if (!alpha) continue;
+        ctx.fillStyle = 'rgba(15,28,26,'+Math.min(.95,alpha*1.7)+')';
+        ctx.fillRect(col*step,row*step,step,step);
+        ctx.fillStyle = 'rgba(213,255,178,'+Math.min(1,alpha*2)+')';
+        ctx.fillText(alphabet[Math.abs(row*7+col*11+tick)%alphabet.length],col*step+2,row*step+12);
+      }
+    }
+    if (!motion.matches) { tick++; timer = setTimeout(draw, ms/8); }
+  }
+  function point(e) {
+    const rect = card.getBoundingClientRect();
+    x = e.clientX-rect.left; y = e.clientY-rect.top;
+  }
+  new ResizeObserver(() => {
+    canvas.width = card.clientWidth; canvas.height = card.clientHeight;
+    x = canvas.width/2; y = canvas.height/2; draw();
+  }).observe(card);
+  card.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { point(e); visible = true; draw(); } });
+  card.addEventListener('pointerleave', () => { visible = false; draw(); });
+  card.addEventListener('click', e => {
+    if (e.detail) point(e);
+    pinned = !pinned; visible = false; card.setAttribute('aria-pressed', String(pinned)); draw();
+  });
+  motion.addEventListener('change', draw);
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) clearTimeout(timer); else draw();
+  }).observe(card);
+})();
+</script>
+</body>
+</html>

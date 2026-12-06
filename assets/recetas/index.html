@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recetas de movimiento · Biblioteca Codrops</title>
+<style>
+:root {--paper:#f2f0e6; --ink:#1c302c; --muted:#52625a; --rule:#bdc5b8; --lime:#d5eb8a; --forest:#1a3933; --gutter:clamp(1rem,4.5vw,5rem)}
+* {box-sizing:border-box}
+body {margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 system-ui,sans-serif}
+a {color:inherit}
+:focus-visible {outline:3px solid #a85b20; outline-offset:4px}
+.ix-head {padding:2rem var(--gutter) clamp(2rem,4vw,4.5rem); background:var(--forest); color:var(--paper)}
+.ix-top {max-width:90rem; margin:auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; font:.84rem/1.5 ui-monospace,monospace; border-bottom:1px solid #809187; padding-bottom:1rem}
+.ix-head h1 {max-width:90rem; margin:.45em auto .25em; font:400 clamp(3.25rem,9vw,9rem)/.9 Georgia,serif; letter-spacing:-.065em}
+.ix-head h1 em {color:var(--lime); font-weight:400}
+.ix-head p {max-width:90rem; margin:1.5rem auto 0; color:#dce3d5}
+.ix-body {max-width:100rem; margin:auto; display:grid; grid-template-columns:minmax(10rem,15rem) minmax(0,1fr); gap:clamp(1rem,4vw,4rem); padding:2.5rem var(--gutter) 5rem}
+.ix-aside {align-self:start; position:sticky; top:1rem}
+.ix-aside label {display:block; font:600 .8rem ui-monospace,monospace; margin-bottom:.6rem}
+.ix-aside input {width:100%; font:inherit; border:1px solid var(--rule); padding:.6rem .7rem; color:var(--ink); background:#fcfbf4}
+.ix-aside nav {display:grid; margin-top:1.25rem}
+.ix-aside a {display:flex; align-items:center; justify-content:space-between; gap:.3rem; border-bottom:1px solid var(--rule); padding:.6rem 0; text-decoration:none}
+.ix-aside a:hover {text-decoration:underline; text-underline-offset:.2em}
+.ix-aside small {font:.75rem ui-monospace,monospace; color:var(--muted)}
+.ix-category {scroll-margin-top:1rem; margin-bottom:3.5rem}
+.ix-category h2 {border-top:1px solid var(--ink); margin:0 0 1.2rem; padding-top:.3em; font:400 clamp(2rem,4vw,3.75rem)/1.1 Georgia,serif; letter-spacing:-.045em}
+.ix-cards {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr)); gap:1.5rem 1rem}
+.ix-card a {display:block; text-decoration:none}
+.ix-card a:hover h3 {text-decoration:underline; text-underline-offset:.16em}
+.ix-card h3 {display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; margin:.65em 0 .25em; font:500 1.3rem/1.14 Georgia,serif}
+.ix-card h3 span {font:1rem system-ui,sans-serif}
+.ix-card p {font-size:.91rem; color:var(--muted); margin:0}
+.ix-art {position:relative; display:grid; place-items:center; height:6.3rem; background:#d8deca; overflow:hidden; isolation:isolate}
+.ix-art img {width:100%; height:100%; object-fit:cover; min-height:0; filter:saturate(.77)}
+.ix-art i {font:italic 2.65rem/1 Georgia,serif; letter-spacing:-.05em}
+.ix-ap img,.ix-rf img,.ix-it img {width:43%; height:68%; transform:rotate(-7deg); box-shadow:7px 6px #e7daab, 13px 12px #708779}
+.ix-cf img,.ix-rc img,.ix-gd img,.ix-el img {width:72%; mask:repeating-linear-gradient(90deg,#000 0 23%, transparent 23% 25%)}
+.ix-ts i {text-shadow:-.15em 0 .12em #64867a}
+.ix-ct,.ix-kc,.ix-mc,.ix-gc {color:var(--lime); background:var(--forest)}
+.ix-kc i {font-size:4.6rem; transform:rotate(-12deg); color:transparent; -webkit-text-stroke:1px var(--lime)}
+.ix-td i,.ix-gc i {font:1.9rem ui-monospace,monospace}
+.ix-mg i,.ix-gp i,.ix-bp i {border-radius:5rem; background:var(--ink); color:var(--paper); padding:.75em 1.15em; font:1rem system-ui,sans-serif; letter-spacing:0}
+.ix-bs i {border-bottom:2px solid; font-size:1.8rem}
+.ix-px::after,.ix-ip::after {content:""; position:absolute; inset:0 0 0 45%; background:repeating-conic-gradient(var(--paper) 0 25%,transparent 0 50%) 0/24px 24px; mask:linear-gradient(90deg,transparent,black)}
+.ix-vo {background:var(--forest)}
+.ix-vo i {width:4.8rem; height:4.8rem; border-radius:42% 58% 54% 46%; background:radial-gradient(at 30% 22%,#f9c7a5,#8295bb 48%,#323b61 85%)}
+.ix-bc {background:#242c33}
+.ix-bc i {width:65%; height:65%; background:radial-gradient(ellipse at 50% 60%,#d7a98d 34%,transparent 37%) 0/20% 33%; transform:perspective(110px) rotateX(30deg)}
+.ix-cm img,.ix-ch img {clip-path:ellipse(80% 92% at 45% 0)}
+.ix-rp img,.ix-ca img {width:58%; transform:perspective(240px) rotateY(-22deg); box-shadow:12px 1px #88a392}
+.ix-cp img,.ix-dl img,.ix-mr img {width:62%; box-shadow:10px 0 #bd896f,20px 0 #779385}
+.ix-empty {margin:0; padding:2rem; border:1px solid var(--rule)}
+@media(max-width:760px) {
+ .ix-body {display:block; padding-top:1.25rem}
+ .ix-aside {position:static; margin-bottom:1.5rem}
+ .ix-aside nav {display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.7rem}
+ .ix-aside a {font-size:.82rem; border:1px solid var(--rule); border-radius:2em; padding:.35em .65em}
+ .ix-aside small {display:none}
+}
+</style>
+</head>
+<body>
+<header class="ix-head">
+  <div class="ix-top"><span>Biblioteca Codrops</span><span>35 recetas · 7 categorías</span></div>
+  <h1>Recetas de <em>movimiento</em></h1>
+  <p>Abre un efecto para probarlo. Cada archivo reúne el HTML, el CSS y el JavaScript listos para copiar.</p>
+</header>
+<main class="ix-body">
+<aside class="ix-aside">
+  <div id="ix-search" hidden><label for="ix-filter">Buscar una receta</label><input id="ix-filter" type="search" placeholder="Efecto o repositorio"></div>
+  <nav aria-label="Categorías"><a href="#scroll">Scroll<small>8</small></a>
+<a href="#texto">Texto<small>6</small></a>
+<a href="#transiciones">Transiciones de página<small>3</small></a>
+<a href="#hover">Hover/cursor/botones<small>8</small></a>
+<a href="#menus">Menús<small>3</small></a>
+<a href="#galerias">Galerías y sliders<small>3</small></a>
+<a href="#3d">3D/WebGL<small>4</small></a></nav>
+</aside>
+<div>
+<section class="ix-category" id="scroll"><h2>Scroll</h2><div class="ix-cards">
+<article class="ix-card" data-repos="StickySections"><a href="secciones-apiladas.html">
+<span class="ix-art ix-ap" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1015/400/220"></span><h3>Capítulos apilados<span aria-hidden="true">↗</span></h3></a><p>Cada capítulo cubre al anterior mientras su fotografía retrocede.</p></article>
+<article class="ix-card" data-repos="OnScrollColumnsRows ElasticGridScroll"><a href="columnas-elasticas.html">
+<span class="ix-art ix-el" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1018/400/220"></span><h3>Columnas elásticas<span aria-hidden="true">↗</span></h3></a><p>Las columnas avanzan a distintas velocidades y las fotos se estiran al acelerar.</p></article>
+<article class="ix-card" data-repos="ConnectedGrid ScrollAnimationsGrid"><a href="reticula-conectada.html">
+<span class="ix-art ix-rc" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1043/400/220"></span><h3>Retícula conectada<span aria-hidden="true">↗</span></h3></a><p>Las fotos crecen desde una esquina compartida y la imagen interior pierde su aumento.</p></article>
+<article class="ix-card" data-repos="OneElementScroll"><a href="elemento-itinerante.html">
+<span class="ix-art ix-it" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1022/400/220"></span><h3>Una pieza, tres destinos<span aria-hidden="true">↗</span></h3></a><p>Una sola fotografía viaja entre tres encuadres y cambia de escala.</p></article>
+<article class="ix-card" data-repos="ScrollBasedLayoutAnimations"><a href="reticula-cambio-formato.html">
+<span class="ix-art ix-cf" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1016/400/220"></span><h3>Del mosaico a la banda<span aria-hidden="true">↗</span></h3></a><p>Una retícula compacta se abre hasta formar una banda fotográfica.</p></article>
+<article class="ix-card" data-repos="OnScrollPathAnimations OnScrollShapeMorph"><a href="costura-y-mascara.html">
+<span class="ix-art ix-cm" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1036/400/220"></span><h3>Costura de paisaje<span aria-hidden="true">↗</span></h3></a><p>Una curva recorta la unión entre foto y papel; más abajo, un pliegue intercambia dos paisajes.</p></article>
+<article class="ix-card" data-repos="ContextAwareLogoAnimationScroll"><a href="marca-contextual.html">
+<span class="ix-art ix-mc" aria-hidden="true"><i>Forma</i></span><h3>Marca contextual<span aria-hidden="true">↗</span></h3></a><p>Una firma fija se repliega cuando una fotografía pasa por debajo y vuelve al salir.</p></article>
+<article class="ix-card" data-repos="SeamTransitions"><a href="costura-de-hilos.html">
+<span class="ix-art ix-ch" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1019/400/220"></span><h3>Costura de hilos<span aria-hidden="true">↗</span></h3></a><p>El borde inferior de una fotografía se deshilacha al subir y vuelve a tejerse al retroceder.</p></article>
+</div></section>
+<section class="ix-category" id="texto"><h2>Texto</h2><div class="ix-cards">
+<article class="ix-card" data-repos="ScrollBlurTypography OnScrollTypographyAnimations OnScrollTextHighlight"><a href="texto-al-scroll.html">
+<span class="ix-art ix-ts" aria-hidden="true"><i>Aire</i></span><h3>Tres entradas de texto<span aria-hidden="true">↗</span></h3></a><p>Las letras ganan nitidez, se estiran al caer o resaltan una frase en perspectiva.</p></article>
+<article class="ix-card" data-repos="TextCharacterAnimations"><a href="texto-caracteres.html">
+<span class="ix-art ix-ts" aria-hidden="true"><i>Alta mar</i></span><h3>Taller de caracteres<span aria-hidden="true">↗</span></h3></a><p>Prueba 19 formas de revelar el mismo texto en dos tamaños. Requiere HTTP.</p></article>
+<article class="ix-card" data-repos="TextClipScroll"><a href="cartel-tipografico.html">
+<span class="ix-art ix-ct" aria-hidden="true"><i>SIERRA</i></span><h3>Fotografía entre letras<span aria-hidden="true">↗</span></h3></a><p>Un paisaje se desplaza detrás de letras que forman una ventana.</p></article>
+<article class="ix-card" data-repos="TypeShuffleAnimation TextCharacterAnimations ScrollTextMotion"><a href="texto-descifrado.html">
+<span class="ix-art ix-td" aria-hidden="true"><i>AR⌁HIVO</i></span><h3>Texto descifrado<span aria-hidden="true">↗</span></h3></a><p>Un rótulo cambia de columna y se descifra al entrar en pantalla; otro simula una corrección al escribir.</p></article>
+<article class="ix-card" data-repos="TextBlockTransitions"><a href="relevo-de-palabras.html">
+<span class="ix-art ix-rv" aria-hidden="true"><i>Una idea.</i></span><h3>Relevo de palabras<span aria-hidden="true">↗</span></h3></a><p>Un párrafo cede su lugar a otro con pequeños giros que nacen del centro.</p></article>
+<article class="ix-card" data-repos="CinemaSeatPreview"><a href="textos-de-interfaz.html">
+<span class="ix-art ix-mg" aria-hidden="true"><i>A1 · Libre</i></span><h3>Textos de interfaz<span aria-hidden="true">↗</span></h3></a><p>Una batería indica el avance de la carga. Cada butaca tiene una leyenda y una etiqueta flotante, y los avisos desaparecen tras la lectura.</p></article>
+</div></section>
+<section class="ix-category" id="transiciones"><h2>Transiciones de página</h2><div class="ix-cards">
+<article class="ix-card" data-repos="PixelTransition"><a href="transicion-pagina-pixel.html">
+<span class="ix-art ix-px" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1043/400/220"></span><h3>Cortina de píxeles<span aria-hidden="true">↗</span></h3></a><p>Una ola diagonal de celdas tapa la vista antes de descubrir la siguiente.</p></article>
+<article class="ix-card" data-repos="KineticTypePageTransition"><a href="transicion-tipo-cinetico.html">
+<span class="ix-art ix-kc" aria-hidden="true"><i>ATLAS</i></span><h3>Cortina tipográfica<span aria-hidden="true">↗</span></h3></a><p>Filas de texto se cruzan, giran un cuarto de vuelta y dan paso al artículo.</p></article>
+<article class="ix-card" data-repos="LayersAnimation UnrevealEffects"><a href="transicion-por-capas.html">
+<span class="ix-art ix-cp" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1016/400/220"></span><h3>Capas en relevo<span aria-hidden="true">↗</span></h3></a><p>Tres planos se superponen y la foto siguiente entra con un movimiento contrario al de su máscara.</p></article>
+</div></section>
+<section class="ix-category" id="hover"><h2>Hover/cursor/botones</h2><div class="ix-cards">
+<article class="ix-card" data-repos="MagneticButtons AnimatedCustomCursor"><a href="boton-magnetico.html">
+<span class="ix-art ix-mg" aria-hidden="true"><i>Explorar ↗</i></span><h3>Botón magnético y cursor<span aria-hidden="true">↗</span></h3></a><p>El botón atrae su etiqueta y un aro sigue al puntero con inercia.</p></article>
+<article class="ix-card" data-repos="ButtonHoverStyles LineHoverStyles"><a href="botones-y-subrayados.html">
+<span class="ix-art ix-bs" aria-hidden="true"><i>Material ↗</i></span><h3>Tinta y subrayado<span aria-hidden="true">↗</span></h3></a><p>Un disco de tinta llena el botón y un subrayado sale por el extremo opuesto al de entrada.</p></article>
+<article class="ix-card" data-repos="ButtonHoverStyles"><a href="botones-hover.html">
+<span class="ix-art ix-mg" aria-hidden="true"><i>Pan</i></span><h3>Botones con efectos hover<span aria-hidden="true">↗</span></h3></a><p>Veintiún estilos de Codrops con barridos de tinta, marquesinas y cambios de forma.</p></article>
+<article class="ix-card" data-repos="ParticleEffectsButtons"><a href="boton-particulas.html">
+<span class="ix-art ix-bp" aria-hidden="true"><i>Guardar</i></span><h3>Botón que se deshace<span aria-hidden="true">↗</span></h3></a><p>El botón se desintegra de un lado al otro en pequeñas motas y vuelve a formarse.</p></article>
+<article class="ix-card" data-repos="ImageTrailEffects MotionTrailAnimations"><a href="rastro-de-fotos.html">
+<span class="ix-art ix-rf" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1050/400/220"></span><h3>Rastro de fotografías<span aria-hidden="true">↗</span></h3></a><p>Las fotos nacen bajo el puntero a intervalos de distancia y se encogen siguiendo su dirección.</p></article>
+<article class="ix-card" data-repos="RapidImageHoverMenu InlineHoverReveals"><a href="vista-previa-al-pasar.html">
+<span class="ix-art ix-vp" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1019/400/220"></span><h3>Fotografías entre enlaces<span aria-hidden="true">↗</span></h3></a><p>Una ficha sigue al puntero entre destinos; dentro del texto, otra foto se abre como un obturador.</p></article>
+<article class="ix-card" data-repos="DoubleImageHoverEffects LookbookHoverEffects"><a href="doble-imagen-lookbook.html">
+<span class="ix-art ix-dl" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1015/400/220"></span><h3>Reverso de una fotografía<span aria-hidden="true">↗</span></h3></a><p>Una abertura circular revela la segunda foto; una lámina se levanta para descubrir la ficha.</p></article>
+<article class="ix-card" data-repos="AnimatedCodeBackground"><a href="campo-de-codigo.html">
+<span class="ix-art ix-gc" aria-hidden="true"><i>{ 01 / }</i></span><h3>Campo de caracteres<span aria-hidden="true">↗</span></h3></a><p>Una ventana de glifos se descifra sobre la fotografía alrededor del puntero.</p></article>
+</div></section>
+<section class="ix-category" id="menus"><h2>Menús</h2><div class="ix-cards">
+<article class="ix-card" data-repos="CSSMarqueeMenu"><a href="menu-marquesina.html">
+<span class="ix-art ix-mm" aria-hidden="true"><i>Costa　↗　Costa</i></span><h3>Menú marquesina<span aria-hidden="true">↗</span></h3></a><p>La fila activa se convierte en una cinta tipográfica continua.</p></article>
+<article class="ix-card" data-repos="EaseReverseClipMenu"><a href="menu-recorte-reversible.html">
+<span class="ix-art ix-mr" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1036/400/220"></span><h3>Menú de recorte reversible<span aria-hidden="true">↗</span></h3></a><p>Una cubierta de fotos se dispersa desde el centro mientras el menú se abre por un recorte.</p></article>
+<article class="ix-card" data-repos="GooeyStickyMenu"><a href="menu-pegajoso.html">
+<span class="ix-art ix-gp" aria-hidden="true"><i>Valle　Costa</i></span><h3>Menú de miel<span aria-hidden="true">↗</span></h3></a><p>Al despegarse una foto del menú fijo, un hilo de color se estira y se rompe.</p></article>
+</div></section>
+<section class="ix-category" id="galerias"><h2>Galerías y sliders</h2><div class="ix-cards">
+<article class="ix-card" data-repos="GridToSlider ContentLayoutTransition"><a href="galeria-a-detalle.html">
+<span class="ix-art ix-gd" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1036/400/220"></span><h3>Del índice al detalle<span aria-hidden="true">↗</span></h3></a><p>Las mismas miniaturas se reorganizan alrededor de una foto ampliada y permiten recorrer la serie.</p></article>
+<article class="ix-card" data-repos="SlideshowAnimations"><a href="diapositivas-contramovimiento.html">
+<span class="ix-art ix-dv" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1050/400/220"></span><h3>Diapositivas a contramovimiento<span aria-hidden="true">↗</span></h3></a><p>Dos marcos se deslizan en vertical mientras sus fotos se mueven en sentido contrario.</p></article>
+<article class="ix-card" data-repos="ImagePixelLoading"><a href="revelado-pixelado.html">
+<span class="ix-art ix-ip" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1019/400/220"></span><h3>Revelado por resolución<span aria-hidden="true">↗</span></h3></a><p>Al entrar en pantalla, una fotografía pasa por cinco resoluciones hasta quedar nítida.</p></article>
+</div></section>
+<section class="ix-category" id="3d"><h2>3D/WebGL</h2><div class="ix-cards">
+<article class="ix-card" data-repos="Scroll3DGrid Staggered3DGridAnimations RotatingOnScrollAnimations"><a href="reticula-en-profundidad.html">
+<span class="ix-art ix-rp" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1050/400/220"></span><h3>Retícula en profundidad<span aria-hidden="true">↗</span></h3></a><p>Tres estudios de perspectiva hacen atravesar, plegar y girar fotografías con el scroll.</p></article>
+<article class="ix-card" data-repos="3DCarousel"><a href="carrusel-en-anillo.html">
+<span class="ix-art ix-ca" aria-hidden="true"><img loading="lazy" alt="" width="400" height="220" src="https://picsum.photos/id/1019/400/220"></span><h3>Carrusel en anillo<span aria-hidden="true">↗</span></h3></a><p>Las fotografías forman un cilindro que gira al desplazarse, arrastrar o usar las flechas.</p></article>
+<article class="ix-card" data-repos="CinemaSeatPreview"><a href="butaca-en-primera-persona.html">
+<span class="ix-art ix-bc" aria-hidden="true"><i></i></span><h3>Vista desde la butaca<span aria-hidden="true">↗</span></h3></a><p>La cámara baja desde el plano general hasta la altura de los ojos de quien ocupa la butaca elegida.</p></article>
+<article class="ix-card" data-repos="WebGLBlobs"><a href="volumen-organico.html">
+<span class="ix-art ix-vo" aria-hidden="true"><i></i></span><h3>Volumen orgánico<span aria-hidden="true">↗</span></h3></a><p>Una esfera ondula por sus normales y se retuerce suavemente hacia el puntero.</p></article>
+</div></section>
+<p class="ix-empty" role="status" hidden>No hay recetas con ese término.</p>
+</div>
+</main>
+<script>
+const field = document.querySelector('#ix-filter');
+const groups = [...document.querySelectorAll('.ix-category')];
+const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+document.querySelector('#ix-search').hidden = false;
+function filter() {
+  const term = normalize(field.value.trim());
+  groups.forEach(group => {
+    const cards = [...group.querySelectorAll('.ix-card')];
+    cards.forEach(card => {
+      card.hidden = !normalize(card.textContent+' '+card.dataset.repos+' '+group.querySelector('h2').textContent).includes(term);
+    });
+    group.hidden = cards.every(card => card.hidden);
+  });
+  document.querySelector('.ix-empty').hidden = groups.some(group => !group.hidden);
+}
+field.addEventListener('input', filter);
+document.querySelectorAll('.ix-aside a').forEach(link => link.addEventListener('click', () => { field.value = ''; filter(); }));
+</script>
+</body>
+</html>

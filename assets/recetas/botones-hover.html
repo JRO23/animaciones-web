@@ -1,0 +1,918 @@
+<!doctype html>
+<!--
+Botones con efectos hover
+Veintiún botones de Codrops con barridos de tinta, marquesinas, cambios de silueta y trazos SVG.
+Uso: Comparar los efectos y elegir un botón para una llamada a la acción.
+Fuente: https://github.com/codrops/ButtonHoverStyles (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Copia el enlace y las reglas .bh- de su efecto. Ajusta --bh-color (tinta), --bh-bg (fondo) y --bh-time (duración) en el propio botón y sustituye su destino.
+
+MIT License
+
+Copyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botones con efectos hover · Recetas de movimiento</title>
+<style>
+/* CSS */
+.bh-page {margin:0}
+.bh-root {
+  box-sizing:border-box; min-height:100svh; padding:clamp(1rem,4vw,4rem);
+  background:#fff; color:#111; font:1rem/1.5 system-ui,sans-serif;
+}
+.bh-root *, .bh-root *::before, .bh-root *::after {box-sizing:border-box}
+.bh-root :focus-visible {outline:3px solid #443ffc; outline-offset:5px}
+.bh-head, .bh-grid {max-width:78rem; margin-inline:auto}
+.bh-head {padding-bottom:1.5rem; border-bottom:1px solid}
+.bh-head a {color:inherit; font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.bh-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.bh-head p {max-width:65ch; margin:.65rem 0}
+.bh-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));
+  gap:1.5rem 2rem; list-style:none; padding:0; margin-block:2rem;
+}
+.bh-grid li {isolation:isolate; position:relative; display:grid; place-items:center; min-height:16rem; padding:2.5rem .5rem 1rem; border-bottom:1px solid #ddd}
+.bh-grid h2 {position:absolute; left:0; top:0; margin:0; color:#545454; font:500 .9rem/1.4 ui-monospace,monospace}
+.bh-button {
+  --bh-color:#000; --bh-bg:#e7e7e7; --bh-light:#fff; --bh-time:300ms;
+  position:relative; display:inline-grid; place-items:center; min-height:44px; padding:1.5rem 3rem;
+  border:0; background:var(--bh-bg); color:var(--bh-color); font:inherit; font-size:1.125rem;
+  line-height:1.25; text-align:center; text-decoration:none; cursor:pointer;
+}
+.bh-button::before, .bh-button::after {position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none}
+.bh-pan {
+  font-family:system-ui,sans-serif;
+  font-weight: 700;
+  border: 2px solid var(--bh-color);
+  border-radius: 3.375rem;
+  overflow: hidden;
+  color: var(--bh-light);
+}
+.bh-pan span {position: relative; mix-blend-mode: difference}
+.bh-pan::before {content: ''; background: var(--bh-color); transition: transform var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1)}
+.bh-hyperion {
+  font-family:ui-monospace,monospace;
+  font-weight: 500;
+  padding: 1.125rem 1.6875rem;
+  border: 1px solid var(--bh-color);
+  overflow: hidden;
+  color: var(--bh-light);
+}
+.bh-hyperion span {display: block; position: relative}
+.bh-hyperion > span {mix-blend-mode:difference; overflow: hidden}
+.bh-hyperion > span > span {overflow: hidden}
+.bh-hyperion::before {
+  content: '';
+  background: var(--bh-color);
+  transition: transform var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1);
+  transform-origin: 100% 50%;
+}
+.bh-mimas {
+  --bh-time:400ms;
+  text-transform: uppercase;
+  letter-spacing: 0.0563rem;
+  font-weight: 700;
+  font-size: 0.9562rem;
+  border-radius: 0.5625rem;
+  overflow: hidden;
+  color: var(--bh-light);
+  background: var(--bh-bg);
+}
+.bh-mimas span {position: relative; mix-blend-mode: difference}
+.bh-mimas::before {
+  content: '';
+  background: var(--bh-color);
+  width: 120%;
+  left: -10%;
+  transform: skew(30deg);
+  transition: transform var(--bh-time) cubic-bezier(0.3, 1, 0.8, 1);
+}
+.bh-atlas {--bh-time:1000ms; font-family:system-ui,sans-serif; font-weight: 500}
+.bh-atlas > .bh-label {display: inline-block}
+.bh-marquee {position: absolute; top: 0; left: 0; width: 100%; overflow: hidden; pointer-events: none}
+.bh-marquee-inner {
+  transition: opacity calc(var(--bh-time) / 10);
+  width: fit-content;
+  display: flex;
+  position: relative;
+  --bh-offset: 1.125rem;
+  --bh-move-initial: calc(-25% + var(--bh-offset));
+  --bh-move-final: calc(-50% + var(--bh-offset));
+  transform: translate3d(var(--bh-move-initial), 0, 0);
+  opacity: 0;
+}
+.bh-marquee-inner > span {text-align: center; white-space: nowrap; font-style: italic; padding: 1.6875rem 0.5625rem}
+.bh-kari {
+  --bh-time:1000ms;
+  font-family:Georgia,serif;
+  font-weight: 900;
+  font-size: 1.4063rem;
+  border-radius: 50%;
+  border: 2px solid var(--bh-color);
+}
+.bh-kari > .bh-label {display: inline-block; transition: opacity calc(var(--bh-time) / 10)}
+.bh-kari .bh-marquee {transform: rotate(-2.75deg)}
+.bh-pandora {--bh-bg:#a7a7a7; background: var(--bh-color); font-weight: 700; padding: 0; border-radius: 5px}
+.bh-pandora span {
+  display: block;
+  background: var(--bh-bg);
+  padding: 1.6875rem 2.25rem;
+  border: 1px solid var(--bh-color);
+  border-radius: 5px;
+  transform: translate3d(-4px, -4px, 0);
+  transition: transform var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1);
+}
+.bh-janus {
+  padding:0;
+  --bh-time:500ms;
+  --bh-bg:#e6e6e6;
+  font-family:Georgia,serif;
+  font-weight: 900;
+  width: 175px;
+  height: 120px;
+  color: var(--bh-light);
+  background: none;
+}
+.bh-janus .bh-shape {
+  z-index:-1;
+  background: var(--bh-bg);
+  clip-path: path("M154.5,88.5 C131,113.5 62.5,110 30,89.5 C-2.5,69 -3.5,42 4.5,25.5 C12.5,9 33.5,-6 85,3.5 C136.5,13 178,63.5 154.5,88.5 Z");
+  transition: clip-path var(--bh-time) cubic-bezier(0.585, 2.5, 0.645, 0.55);
+}
+.bh-janus::after {
+  content: '';
+  height: 86%;
+  width: 97%;
+  top: 5%;
+  border-radius: 58% 42% 55% 45% / 56% 45% 55% 44%;
+  border: 1px solid var(--bh-color);
+  transform: rotate(-20deg);
+  z-index:-2;
+  transition: transform var(--bh-time) cubic-bezier(0.585, 2.5, 0.645, 0.55);
+}
+.bh-janus .bh-label {
+  position:relative;
+  display: block;
+  transition: transform calc(var(--bh-time) * 3 / 5) ease;
+  mix-blend-mode: difference;
+}
+.bh-anthe {--bh-time:400ms; font-family:system-ui,sans-serif; color: var(--bh-light); background: none}
+.bh-anthe::before {
+  content: '';
+  background: var(--bh-color);
+  clip-path: polygon(0% 0%, 100% 0, 100% 50%, 100% 100%, 0% 100%);
+  transition: clip-path var(--bh-time) cubic-bezier(0.2, 1, 0.8, 1);
+}
+.bh-anthe span {
+  display: block;
+  mix-blend-mode: difference;
+  transition: transform var(--bh-time) cubic-bezier(0.2, 1, 0.8, 1);
+}
+.bh-pallene {background:transparent; font-weight:700}
+.bh-pallene::before, .bh-pallene::after {
+  content:"";
+  background:var(--bh-color);
+  clip-path:inset(0 round 0.5625rem);
+  transition:clip-path var(--bh-time) cubic-bezier(.7,0,.2,1);
+}
+.bh-pallene::after {
+  inset:2px;
+  width:calc(100% - 4px);
+  height:calc(100% - 4px); background:var(--bh-bg); clip-path:inset(0 round calc(0.5625rem - 2px))}
+.bh-pallene .bh-label {position:relative; z-index:1; color:var(--bh-light); mix-blend-mode:difference}
+.bh-telesto {
+  overflow: hidden;
+  font-family:system-ui,sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 1.2937rem;
+  color: var(--bh-light);
+}
+.bh-telesto span {display: block; position: relative; z-index: 1}
+.bh-telesto > span {overflow: hidden; mix-blend-mode: difference}
+.bh-telesto::before,
+.bh-telesto::after {content: ''; background: var(--bh-color)}
+.bh-telesto::before {
+  width: 135%;
+  clip-path: polygon(75% 0%, 100% 50%, 75% 100%, 0% 100%, 0% 0%);
+  transform: translate3d(-100%,0,0);
+}
+.bh-telesto::after {
+  width: 105%;
+  transform: translate3d(100%,0,0);
+  transition: transform var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1);
+}
+.bh-calypso {
+  --bh-time:400ms;
+  overflow: hidden;
+  font-family:Georgia,serif;
+  font-size: 1.2937rem;
+  border-radius: 0.9562rem;
+  color: var(--bh-light);
+}
+.bh-calypso span {display: block; position: relative; mix-blend-mode: difference; z-index: 10}
+.bh-calypso::before {
+  content: '';
+  background: var(--bh-color);
+  width: 120%;
+  height:auto;
+  aspect-ratio:1;
+  bottom:auto;
+  top: -110%;
+  left: -10%;
+  border-radius: 50%;
+  transform: translate3d(0,68%,0) scale3d(0,0,0);
+}
+.bh-calypso::after {
+  content: '';
+  background: var(--bh-color);
+  transform: translate3d(0,-100%,0);
+  transition: transform var(--bh-time) cubic-bezier(0.1, 0, 0.3, 1);
+}
+.bh-skoll {
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--bh-light);
+  width: 100px;
+  height: 100px;
+  padding: 0;
+  font-weight: 500;
+}
+.bh-skoll span {display: block; position: relative}
+.bh-skoll > span {overflow: hidden; mix-blend-mode: difference}
+.bh-skoll::before {
+  content: '';
+  background: var(--bh-color);
+  width: 100%;
+  height:auto;
+  aspect-ratio:1;
+  bottom:auto;
+  border-radius: 50%;
+  transform: translate3d(0,0,0);
+  transition: transform var(--bh-time);
+  transition-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+}
+.bh-greip {
+  overflow: hidden;
+  color: var(--bh-light);
+  font-family:ui-monospace,monospace;
+  font-weight: 500;
+  padding: 1.125rem 2.25rem;
+}
+.bh-greip span {display: block; position: relative}
+.bh-greip > span {overflow: hidden; mix-blend-mode: difference}
+.bh-greip::before {
+  content: '';
+  background: var(--bh-color);
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+  transition: clip-path calc(var(--bh-time) * 2 / 3) cubic-bezier(.7,0,.2,1);
+}
+.bh-dione {
+  --bh-bg:transparent; background:var(--bh-bg);
+  font-family:system-ui,sans-serif;
+  font-weight: 500;
+  font-style: italic;
+  padding: 1.6875rem 3.375rem;
+}
+.bh-dione span {display: inline-block; position: relative; color: var(--bh-light)}
+.bh-dione::before {content: ''; background: var(--bh-color); transition: transform var(--bh-time) cubic-bezier(0.2,1,0.7,1)}
+.bh-dione::after {
+  content: '';
+  border: 1px solid var(--bh-color);
+  transition: transform var(--bh-time) cubic-bezier(0.2,1,0.7,1);
+  border-radius: 0px;
+  transform: scale3d(0.85, 0.65, 1);
+}
+.bh-helene {
+  --bh-time:450ms;
+  border-radius: 7px;
+  border: 1px solid var(--bh-color);
+  font-family:system-ui,sans-serif;
+  font-weight: 900;
+  font-style: normal;
+  text-transform: uppercase;
+  font-size: 0.9562rem;
+  padding: 0 3.375rem;
+  height: 4.5rem;
+}
+.bh-helene::before {
+  content: '';
+  top: 10px;
+  left: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  background: var(--bh-color);
+  opacity:.5;
+  filter: blur(7px);
+  border-radius: 7px;
+  z-index: -1;
+  transform: translate3d(0,15px,0);
+  transition: transform var(--bh-time);
+}
+.bh-helene span {display: block}
+.bh-helene > span {height: 100%; overflow: hidden; line-height: 4.5rem}
+.bh-rhea {
+  padding:0;
+  --bh-time:400ms;
+  font-family:Georgia,serif;
+  font-weight: 900;
+  font-style: normal;
+  width: 180px;
+  height: 180px;
+  color: var(--bh-color);
+  background: none;
+}
+.bh-rhea .bh-shape {
+  z-index: -1;
+  background: var(--bh-bg);
+  clip-path: polygon(20% 30%, 0 30%, 0 50%, 0 70%, 20% 70%, 50% 70%, 80% 70%, 100% 70%, 100% 50%, 100% 30%, 80% 30%, 50% 30%);
+  transition: clip-path var(--bh-time) cubic-bezier(0.3, 1, 0.2, 1), transform var(--bh-time) cubic-bezier(0.3, 1, 0.2, 1);
+}
+.bh-rhea .bh-label {
+  position:relative;
+  display: block;
+  transition: transform var(--bh-time) cubic-bezier(0.3, 1, 0.2, 1), opacity calc(var(--bh-time) / 8);
+}
+.bh-narvi {font-weight: bold; background: none}
+.bh-narvi::before {
+  content: '';
+  z-index: -1;
+  background: var(--bh-bg);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 85% 70%, 80% 70%, 75% 70%, 0 70%);
+  transition: clip-path var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1), transform var(--bh-time) ease;
+}
+.bh-narvi span {display: block; position: relative}
+.bh-narvi > span {transition: transform var(--bh-time); transform: translate3d(0,-0.6255rem,0); z-index: 1; overflow: hidden}
+.bh-hati {
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid;
+  --bh-bg:#fff;
+  background:var(--bh-bg);
+  isolation:isolate;
+  font-family:system-ui,sans-serif;
+  font-weight: 900;
+  font-style: italic;
+}
+.bh-hati::before {
+  background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAUElEQVQoU3VPSQ4AMQiS/z/aBiMNNDNeXEBQoDL66dkG52/hzlmsSqMKrAVCoOXuxR3TFVSIIJmzsFvGOMlust3iivmQd/6+3/NlN4paIOEADPIUD/MQvy0AAAAASUVORK5CYII=);
+  content: '';
+  width: 300%;
+  height: 300%;
+  top: -100%;
+  left: -100%;
+  z-index: -1;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  transition: opacity var(--bh-time);
+}
+.bh-hati span {display: block; position: relative; z-index: 1}
+.bh-bestia {
+  --bh-time:400ms;
+  font-family:Georgia,serif;
+  font-size: 1.2937rem;
+  color: var(--bh-light);
+  background: none;
+  padding: 0;
+}
+.bh-bestia .bh-field {
+  display:block;
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: var(--bh-bg);
+  border-radius: 0.9562rem;
+  overflow: hidden;
+  transition: transform var(--bh-time) cubic-bezier(0.1, 0, 0.3, 1);
+}
+.bh-bestia .bh-field::before,
+.bh-bestia .bh-field::after {content: ''; position: absolute; background: var(--bh-color)}
+.bh-bestia .bh-field::before {
+  width: 110%;
+  height:auto;
+  aspect-ratio:1;
+  bottom:auto;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate3d(-50%,-50%,0) scale3d(0,0,1);
+}
+.bh-bestia .bh-field::after {top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity calc(var(--bh-time) * 3 / 4)}
+.bh-bestia .bh-label {display: block; position: relative; padding: 1.6875rem 3.375rem; mix-blend-mode: difference}
+.bh-surtur {--bh-time:7000ms; padding: 0; --bh-bg:transparent; background:var(--bh-bg); width:160px; height:160px; border-radius:50%}
+.bh-textcircle {position:absolute; pointer-events:none; display: block; width: 200px}
+.bh-textcircle text {font-size: 32px; text-transform: uppercase; fill: var(--bh-color)}
+.bh-textcircle textPath {letter-spacing: 17px; }
+.bh-eye {position: absolute; z-index: 2; width: 60px; height: 60px; top: calc(50% - 30px); left: calc(50% - 30px)}
+.bh-eye-outer,
+.bh-eye-inner,
+.bh-eye-lashes-up,
+.bh-eye-lashes-down {stroke: var(--bh-color); fill: none; stroke-width: 1.5px}
+.bh-eye-lashes-down {opacity: 0}
+.bh-fenrir {
+  --bh-time:400ms;
+  --bh-bg:#f0f0f0;
+  --bh-stroke:#a6a6a6;
+  background: none;
+  padding: 0;
+  border-radius:50%;
+  width: 120px;
+  height: 120px;
+  font-family:system-ui,sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9562rem;
+}
+.bh-progress {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  top: calc(50% - 40px);
+  left: calc(50% - 40px);
+  transition: transform var(--bh-time) cubic-bezier(0.7, 0, 0.3, 1);
+}
+.bh-progress-circle {fill:none; stroke:var(--bh-bg)}
+/* Dos semicírculos giran detrás de sus recortes para dibujar el aro desde las doce. */
+.bh-arc {
+  fill:none; stroke:var(--bh-stroke); transform-origin:35px 35px;
+  transition:transform calc(var(--bh-time) / 2) ease-out calc(var(--bh-time) / 2);
+}
+.bh-arc-final {transition-timing-function:ease-in; transition-delay:0s}
+.bh-shape, .bh-shape::after {position:absolute; inset:0; pointer-events:none}
+.bh-shape::after {content:""; background:var(--bh-color); opacity:0; transition:opacity var(--bh-time)}
+.bh-eye-iris {fill:var(--bh-color)}
+
+@keyframes bh-move-up-initial {
+  to {
+    transform: translate3d(0,-105%,0);
+  }
+}
+@keyframes bh-move-up-end {
+  from {
+    transform: translate3d(0,100%,0);
+  }
+  to {
+    transform: translate3d(0,0,0);
+  }
+}
+@keyframes bh-marquee {
+  0% {
+    transform: translate3d(var(--bh-move-initial), 0, 0);
+  }
+
+  100% {
+    transform: translate3d(var(--bh-move-final), 0, 0);
+  }
+}
+@keyframes bh-move-right-initial {
+  to {
+    transform: translate3d(105%,0,0);
+  }
+}
+@keyframes bh-move-right-end {
+  from {
+    transform: translate3d(-100%,0,0);
+  }
+  to {
+    transform: translate3d(0,0,0);
+  }
+}
+@keyframes bh-move-scale-up-initial {
+  to {
+    transform: translate3d(0,-105%,0) scale3d(1,2,1);
+    opacity: 0;
+  }
+}
+@keyframes bh-move-scale-up-end {
+  from {
+    transform: translate3d(0,100%,0) scale3d(1,2,1);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0,0,0);
+    opacity: 1;
+  }
+}
+@keyframes bh-slot-machine {
+  50% {
+    transform: translate3d(0,100%,0);
+    opacity: 0;
+  }
+  51% {
+    transform: translate3d(0,-100%,0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0,0,0);
+    opacity: 1;
+  }
+}
+@keyframes bh-rotate-it {
+  to {
+  transform: rotate(-360deg);
+  }
+}
+@keyframes bh-blink-hide {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+@keyframes bh-blink-show {
+  0% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0;
+  }
+}
+
+.bh-pan:focus-visible::before {transform: translate3d(0,-100%,0)}
+.bh-hyperion:focus-visible > span > span {
+  animation: bh-move-up-initial calc(var(--bh-time) * 2 / 3) forwards, bh-move-up-end calc(var(--bh-time) * 2 / 3) forwards calc(var(--bh-time) * 2 / 3);
+}
+.bh-hyperion:focus-visible::before {transform: scale3d(0,1,1); transform-origin: 0% 50%}
+.bh-mimas:focus-visible::before {transform: translate3d(100%,0,0)}
+.bh-atlas:focus-visible > .bh-label {opacity: 0}
+.bh-atlas:focus-visible .bh-marquee-inner {
+  animation: bh-marquee var(--bh-time) linear infinite;
+  opacity: 1;
+  transition-duration: calc(var(--bh-time) * 2 / 5);
+}
+.bh-kari:focus-visible > .bh-label {opacity: 0}
+.bh-kari:focus-visible .bh-marquee-inner {
+  animation: bh-marquee var(--bh-time) linear infinite;
+  opacity: 1;
+  transition-duration: calc(var(--bh-time) * 3 / 5);
+}
+.bh-pandora:focus-visible span {transform: translate3d(-8px, -8px, 0)}
+.bh-janus:focus-visible .bh-shape {
+  clip-path: path("M143,77 C117,96 74,100.5 45.5,91.5 C17,82.5 -10.5,57 5.5,31.5 C21.5,6 79,-5.5 130.5,4 C182,13.5 169,58 143,77 Z");
+}
+.bh-janus:focus-visible::after {transform: translate3d(0,-5px,0)}
+.bh-janus:focus-visible .bh-label {transform: translate3d(0,-10px,0)}
+.bh-anthe:focus-visible::before {background: var(--bh-color); clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%)}
+.bh-anthe:focus-visible span {transform: translate3d(-10px,0,0)}
+.bh-pallene:focus-visible::before {clip-path:inset(0 round 50%)}
+.bh-pallene:focus-visible::after {clip-path:inset(50% round 50%)}
+.bh-telesto:focus-visible > span > span {
+  animation: bh-move-right-initial calc(var(--bh-time) / 3) forwards, bh-move-right-end var(--bh-time) forwards calc(var(--bh-time) * 2 / 3);
+}
+.bh-telesto:focus-visible::before {transform: translate3d(0,0,0); transition: transform var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1)}
+.bh-telesto:focus-visible::after {
+  transform: translate3d(0,0,0);
+  transition: transform calc(var(--bh-time) / 30) var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1);
+}
+.bh-calypso:focus-visible span {
+  animation: bh-move-scale-up-initial calc(var(--bh-time) * 3 / 4) forwards, bh-move-scale-up-end calc(var(--bh-time) * 3 / 4) forwards calc(var(--bh-time) * 3 / 4);
+}
+.bh-calypso:focus-visible::before {
+  transform: translate3d(0,0,0) scale3d(1,1,1);
+  transition: transform var(--bh-time) cubic-bezier(0.1, 0, 0.3, 1);
+}
+.bh-calypso:focus-visible::after {
+  transform: translate3d(0,0,0);
+  transition-duration: calc(var(--bh-time) / 8);
+  transition-delay: var(--bh-time);
+  transition-timing-function: linear;
+}
+.bh-skoll:focus-visible > span > span {
+  animation: bh-move-up-initial calc(var(--bh-time) * 2 / 3) forwards, bh-move-up-end calc(var(--bh-time) * 2 / 3) forwards calc(var(--bh-time) * 2 / 3);
+}
+.bh-skoll:focus-visible::before {transform: translate3d(0,100%,0)}
+.bh-greip:focus-visible > span > span {
+  animation: bh-move-up-initial calc(var(--bh-time) * 2 / 3) forwards, bh-move-up-end calc(var(--bh-time) * 2 / 3) forwards calc(var(--bh-time) * 2 / 3);
+}
+.bh-greip:focus-visible::before {transition-duration:var(--bh-time); clip-path: polygon(0 0, 100% 0, 0 0, 0% 100%)}
+.bh-dione:focus-visible::before {transform: scale3d(0.9, 0.8, 1)}
+.bh-dione:focus-visible::after {transform: scale3d(1,1,1)}
+.bh-helene:focus-visible::before {transform: translate3d(0,0,0)}
+.bh-helene:focus-visible > span > span {animation: bh-slot-machine calc(var(--bh-time) / 3) ease-out forwards 3}
+.bh-rhea:focus-visible .bh-shape {
+  transform: scale3d(0.7,0.7,1);
+  clip-path: polygon(30% 10%, 10% 30%, 30% 50%, 10% 70%, 30% 90%, 50% 70%, 70% 90%, 90% 70%, 70% 50%, 90% 30%, 70% 10%, 50% 30%);
+}
+.bh-rhea:focus-visible .bh-label {transform: scale3d(0.1,0.1,1); opacity: 0; transition-delay: 0s, calc(var(--bh-time) * 7 / 8)}
+.bh-narvi:focus-visible::before {
+  transform: translate3d(0,-10px,0);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 85% 70%, 86% 100%, 75% 70%, 0 70%);
+}
+.bh-narvi:focus-visible > span {transform: translate3d(0,-1.2499rem,0)}
+.bh-narvi:focus-visible > span > span {
+  animation: bh-move-up-initial calc(var(--bh-time) / 2) forwards, bh-move-up-end calc(var(--bh-time) / 2) forwards calc(var(--bh-time) / 2);
+}
+.bh-hati:focus-visible::before {animation: bh-rotate-it calc(var(--bh-time) * 100 / 3) linear infinite; opacity: 0.7}
+.bh-bestia:focus-visible .bh-field {transform: scale3d(1.2,1.2,1)}
+.bh-bestia:focus-visible .bh-field::before {
+  transition: transform var(--bh-time) cubic-bezier(0.1, 0, 0.3, 1);
+  transform: translate3d(-50%,-50%,0) scale3d(1,1,1);
+}
+.bh-bestia:focus-visible .bh-field::after {opacity: 1; transition-duration: calc(var(--bh-time) / 40); transition-delay: calc(var(--bh-time) * 3 / 4)}
+.bh-surtur:focus-visible .bh-textcircle {animation: bh-rotate-it var(--bh-time) linear infinite}
+.bh-surtur:focus-visible .bh-eye-lashes-up,
+.bh-surtur:focus-visible .bh-eye-inner,
+.bh-surtur:focus-visible .bh-eye-iris {animation: bh-blink-hide calc(var(--bh-time) * 2 / 7) step-end infinite}
+.bh-surtur:focus-visible .bh-eye-lashes-down {animation: bh-blink-show calc(var(--bh-time) * 2 / 7) step-end infinite}
+.bh-fenrir:focus-visible .bh-progress {transform: scale3d(1.2, 1.2, 1)}
+.bh-fenrir:focus-visible .bh-arc {transform:rotate(180deg); transition-timing-function:ease-in; transition-delay:0s}
+.bh-fenrir:focus-visible .bh-arc-final {transition-timing-function:ease-out; transition-delay:calc(var(--bh-time) / 2)}
+.bh-janus:focus-visible .bh-shape::after, .bh-rhea:focus-visible .bh-shape::after {opacity:1}
+@media (hover: hover) {
+  .bh-pan:hover::before {transform: translate3d(0,-100%,0)}
+  .bh-hyperion:hover > span > span {
+    animation: bh-move-up-initial calc(var(--bh-time) * 2 / 3) forwards, bh-move-up-end calc(var(--bh-time) * 2 / 3) forwards calc(var(--bh-time) * 2 / 3);
+  }
+  .bh-hyperion:hover::before {transform: scale3d(0,1,1); transform-origin: 0% 50%}
+  .bh-mimas:hover::before {transform: translate3d(100%,0,0)}
+  .bh-atlas:hover > .bh-label {opacity: 0}
+  .bh-atlas:hover .bh-marquee-inner {
+    animation: bh-marquee var(--bh-time) linear infinite;
+    opacity: 1;
+    transition-duration: calc(var(--bh-time) * 2 / 5);
+  }
+  .bh-kari:hover > .bh-label {opacity: 0}
+  .bh-kari:hover .bh-marquee-inner {
+    animation: bh-marquee var(--bh-time) linear infinite;
+    opacity: 1;
+    transition-duration: calc(var(--bh-time) * 3 / 5);
+  }
+  .bh-pandora:hover span {transform: translate3d(-8px, -8px, 0)}
+  .bh-janus:hover .bh-shape {
+    clip-path: path("M143,77 C117,96 74,100.5 45.5,91.5 C17,82.5 -10.5,57 5.5,31.5 C21.5,6 79,-5.5 130.5,4 C182,13.5 169,58 143,77 Z");
+  }
+  .bh-janus:hover::after {transform: translate3d(0,-5px,0)}
+  .bh-janus:hover .bh-label {transform: translate3d(0,-10px,0)}
+  .bh-anthe:hover::before {background: var(--bh-color); clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%)}
+  .bh-anthe:hover span {transform: translate3d(-10px,0,0)}
+  .bh-pallene:hover::before {clip-path:inset(0 round 50%)}
+  .bh-pallene:hover::after {clip-path:inset(50% round 50%)}
+  .bh-telesto:hover > span > span {
+    animation: bh-move-right-initial calc(var(--bh-time) / 3) forwards, bh-move-right-end var(--bh-time) forwards calc(var(--bh-time) * 2 / 3);
+  }
+  .bh-telesto:hover::before {transform: translate3d(0,0,0); transition: transform var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1)}
+  .bh-telesto:hover::after {
+    transform: translate3d(0,0,0);
+    transition: transform calc(var(--bh-time) / 30) var(--bh-time) cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .bh-calypso:hover span {
+    animation: bh-move-scale-up-initial calc(var(--bh-time) * 3 / 4) forwards, bh-move-scale-up-end calc(var(--bh-time) * 3 / 4) forwards calc(var(--bh-time) * 3 / 4);
+  }
+  .bh-calypso:hover::before {
+    transform: translate3d(0,0,0) scale3d(1,1,1);
+    transition: transform var(--bh-time) cubic-bezier(0.1, 0, 0.3, 1);
+  }
+  .bh-calypso:hover::after {
+    transform: translate3d(0,0,0);
+    transition-duration: calc(var(--bh-time) / 8);
+    transition-delay: var(--bh-time);
+    transition-timing-function: linear;
+  }
+  .bh-skoll:hover > span > span {
+    animation: bh-move-up-initial calc(var(--bh-time) * 2 / 3) forwards, bh-move-up-end calc(var(--bh-time) * 2 / 3) forwards calc(var(--bh-time) * 2 / 3);
+  }
+  .bh-skoll:hover::before {transform: translate3d(0,100%,0)}
+  .bh-greip:hover > span > span {
+    animation: bh-move-up-initial calc(var(--bh-time) * 2 / 3) forwards, bh-move-up-end calc(var(--bh-time) * 2 / 3) forwards calc(var(--bh-time) * 2 / 3);
+  }
+  .bh-greip:hover::before {transition-duration:var(--bh-time); clip-path: polygon(0 0, 100% 0, 0 0, 0% 100%)}
+  .bh-dione:hover::before {transform: scale3d(0.9, 0.8, 1)}
+  .bh-dione:hover::after {transform: scale3d(1,1,1)}
+  .bh-helene:hover::before {transform: translate3d(0,0,0)}
+  .bh-helene:hover > span > span {animation: bh-slot-machine calc(var(--bh-time) / 3) ease-out forwards 3}
+  .bh-rhea:hover .bh-shape {
+    transform: scale3d(0.7,0.7,1);
+    clip-path: polygon(30% 10%, 10% 30%, 30% 50%, 10% 70%, 30% 90%, 50% 70%, 70% 90%, 90% 70%, 70% 50%, 90% 30%, 70% 10%, 50% 30%);
+  }
+  .bh-rhea:hover .bh-label {transform: scale3d(0.1,0.1,1); opacity: 0; transition-delay: 0s, calc(var(--bh-time) * 7 / 8)}
+  .bh-narvi:hover::before {
+    transform: translate3d(0,-10px,0);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 85% 70%, 86% 100%, 75% 70%, 0 70%);
+  }
+  .bh-narvi:hover > span {transform: translate3d(0,-1.2499rem,0)}
+  .bh-narvi:hover > span > span {
+    animation: bh-move-up-initial calc(var(--bh-time) / 2) forwards, bh-move-up-end calc(var(--bh-time) / 2) forwards calc(var(--bh-time) / 2);
+  }
+  .bh-hati:hover::before {animation: bh-rotate-it calc(var(--bh-time) * 100 / 3) linear infinite; opacity: 0.7}
+  .bh-bestia:hover .bh-field {transform: scale3d(1.2,1.2,1)}
+  .bh-bestia:hover .bh-field::before {
+    transition: transform var(--bh-time) cubic-bezier(0.1, 0, 0.3, 1);
+    transform: translate3d(-50%,-50%,0) scale3d(1,1,1);
+  }
+  .bh-bestia:hover .bh-field::after {opacity: 1; transition-duration: calc(var(--bh-time) / 40); transition-delay: calc(var(--bh-time) * 3 / 4)}
+  .bh-surtur:hover .bh-textcircle {animation: bh-rotate-it var(--bh-time) linear infinite}
+  .bh-surtur:hover .bh-eye-lashes-up,
+  .bh-surtur:hover .bh-eye-inner,
+  .bh-surtur:hover .bh-eye-iris {animation: bh-blink-hide calc(var(--bh-time) * 2 / 7) step-end infinite}
+  .bh-surtur:hover .bh-eye-lashes-down {animation: bh-blink-show calc(var(--bh-time) * 2 / 7) step-end infinite}
+  .bh-fenrir:hover .bh-progress {transform: scale3d(1.2, 1.2, 1)}
+  .bh-fenrir:hover .bh-arc {transform:rotate(180deg); transition-timing-function:ease-in; transition-delay:0s}
+  .bh-fenrir:hover .bh-arc-final {transition-timing-function:ease-out; transition-delay:calc(var(--bh-time) / 2)}
+  .bh-janus:hover .bh-shape::after, .bh-rhea:hover .bh-shape::after {opacity:1}
+}
+@media (prefers-reduced-motion: reduce) {
+  .bh-button, .bh-button *, .bh-button::before, .bh-button::after, .bh-button *::before, .bh-button *::after {
+    animation:none !important; transition:none !important;
+  }
+  /* La marquesina deja sitio al rótulo completo cuando el movimiento está desactivado. */
+  .bh-button:is(.bh-atlas,.bh-kari) > .bh-label {opacity:1}
+  .bh-button .bh-marquee {display:none}
+}
+</style>
+</head>
+<body class="bh-page">
+<!-- HTML -->
+<main class="bh-root">
+<header class="bh-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Botones con efectos hover</h1>
+  <p>Pasa el puntero o usa Tab para probar cada efecto. Cada botón enlaza a su muestra para que puedas compartirla.</p>
+</header>
+<ul class="bh-grid">
+  <li id="bh-pan">
+    <h2>Pan</h2>
+    <a class="bh-button bh-pan" href="#bh-pan" aria-label="Enlazar, Pan">
+      <span class="bh-label">Enlazar</span>
+    </a>
+  </li>
+  <li id="bh-hyperion">
+    <h2>Hyperion</h2>
+    <a class="bh-button bh-hyperion" href="#bh-hyperion" aria-label="Ver muestra, Hyperion">
+      <span class="bh-window"><span class="bh-label">Ver muestra</span></span>
+    </a>
+  </li>
+  <li id="bh-mimas">
+    <h2>Mimas</h2>
+    <a class="bh-button bh-mimas" href="#bh-mimas" aria-label="Enlazar, Mimas">
+      <span class="bh-label">Enlazar</span>
+    </a>
+  </li>
+  <li id="bh-atlas">
+    <h2>Atlas</h2>
+    <a class="bh-button bh-atlas" href="#bh-atlas" aria-label="Ver muestra, Atlas">
+      <span class="bh-label">Ver muestra</span>
+      <span class="bh-marquee" aria-hidden="true"><span class="bh-marquee-inner">
+        <span>Ver muestra</span><span>Ver muestra</span><span>Ver muestra</span><span>Ver muestra</span>
+      </span></span>
+    </a>
+  </li>
+  <li id="bh-kari">
+    <h2>Kari</h2>
+    <a class="bh-button bh-kari" href="#bh-kari" aria-label="Enlace directo, Kari">
+      <span class="bh-label">Enlace directo</span>
+      <span class="bh-marquee" aria-hidden="true"><span class="bh-marquee-inner">
+        <span>Enlace directo</span><span>Enlace directo</span><span>Enlace directo</span><span>Enlace directo</span>
+      </span></span>
+    </a>
+  </li>
+  <li id="bh-pandora">
+    <h2>Pandora</h2>
+    <a class="bh-button bh-pandora" href="#bh-pandora" aria-label="Ver esta muestra, Pandora">
+      <span class="bh-label">Ver esta muestra</span>
+    </a>
+  </li>
+  <li id="bh-janus">
+    <h2>Janus</h2>
+    <a class="bh-button bh-janus" href="#bh-janus" aria-label="Enlazar, Janus">
+      <span class="bh-shape" aria-hidden="true"></span><span class="bh-label">Enlazar</span>
+    </a>
+  </li>
+  <li id="bh-anthe">
+    <h2>Anthe</h2>
+    <a class="bh-button bh-anthe" href="#bh-anthe" aria-label="Ver muestra, Anthe">
+      <span class="bh-label">Ver muestra</span>
+    </a>
+  </li>
+  <li id="bh-pallene">
+    <h2>Pallene</h2>
+    <a class="bh-button bh-pallene" href="#bh-pallene" aria-label="Ver el efecto, Pallene">
+      <span class="bh-label">Ver el efecto</span>
+    </a>
+  </li>
+  <li id="bh-telesto">
+    <h2>Telesto</h2>
+    <a class="bh-button bh-telesto" href="#bh-telesto" aria-label="Enlazar, Telesto">
+      <span class="bh-window"><span class="bh-label">Enlazar</span></span>
+    </a>
+  </li>
+  <li id="bh-calypso">
+    <h2>Calypso</h2>
+    <a class="bh-button bh-calypso" href="#bh-calypso" aria-label="Ver muestra, Calypso">
+      <span class="bh-label">Ver muestra</span>
+    </a>
+  </li>
+  <li id="bh-skoll">
+    <h2>Skoll</h2>
+    <a class="bh-button bh-skoll" href="#bh-skoll" aria-label="Ver, Skoll">
+      <span class="bh-window"><span class="bh-label">Ver</span></span>
+    </a>
+  </li>
+  <li id="bh-greip">
+    <h2>Greip</h2>
+    <a class="bh-button bh-greip" href="#bh-greip" aria-label="Enlazar, Greip">
+      <span class="bh-window"><span class="bh-label">Enlazar</span></span>
+    </a>
+  </li>
+  <li id="bh-dione">
+    <h2>Dione</h2>
+    <a class="bh-button bh-dione" href="#bh-dione" aria-label="Ver muestra, Dione">
+      <span class="bh-label">Ver muestra</span>
+    </a>
+  </li>
+  <li id="bh-helene">
+    <h2>Helene</h2>
+    <a class="bh-button bh-helene" href="#bh-helene" aria-label="Enlace, Helene">
+      <span class="bh-window"><span class="bh-label">Enlace</span></span>
+    </a>
+  </li>
+  <li id="bh-rhea">
+    <h2>Rhea</h2>
+    <a class="bh-button bh-rhea" href="#bh-rhea" aria-label="Enlazar, Rhea">
+      <span class="bh-shape" aria-hidden="true"></span><span class="bh-label">Enlazar</span>
+    </a>
+  </li>
+  <li id="bh-narvi">
+    <h2>Narvi</h2>
+    <a class="bh-button bh-narvi" href="#bh-narvi" aria-label="Ver muestra, Narvi">
+      <span class="bh-window"><span class="bh-label">Ver muestra</span></span>
+    </a>
+  </li>
+  <li id="bh-hati">
+    <h2>Hati</h2>
+    <a class="bh-button bh-hati" href="#bh-hati" aria-label="Enlazar, Hati">
+      <span class="bh-label">Enlazar</span>
+    </a>
+  </li>
+  <li id="bh-bestia">
+    <h2>Bestia</h2>
+    <a class="bh-button bh-bestia" href="#bh-bestia" aria-label="Ver muestra, Bestia">
+      <span class="bh-field" aria-hidden="true"></span><span class="bh-label">Ver muestra</span>
+    </a>
+  </li>
+  <li id="bh-surtur">
+    <h2>Surtur</h2>
+    <a class="bh-button bh-surtur" href="#bh-surtur" aria-label="Enlace directo a la muestra, Surtur">
+      <svg class="bh-textcircle" aria-hidden="true" viewBox="0 0 500 500">
+        <defs><path id="bh-orbita" d="M250,400 a150,150 0 0,1 0,-300 a150,150 0 0,1 0,300Z"/></defs>
+        <text><textPath href="#bh-orbita" textLength="900">Enlace directo a la muestra</textPath></text>
+      </svg>
+      <svg class="bh-eye" aria-hidden="true" viewBox="0 0 70 70">
+        <path class="bh-eye-outer" d="M10.5 35.308c5.227-7.98 14.248-13.252 24.5-13.252s19.273 5.271 24.5 13.252c-5.227 7.98-14.248 13.253-24.5 13.253s-19.273-5.272-24.5-13.253z"/>
+        <path class="bh-eye-lashes-up" d="M35 8.802v8.836M49.537 11.383l-3.31 8.192M20.522 11.684l3.31 8.192"/>
+        <path class="bh-eye-lashes-down" d="M35 61.818v-8.836M49.537 59.237l-3.31-8.193M20.522 58.936l3.31-8.193"/>
+        <circle class="bh-eye-iris" cx="35" cy="35.31" r="5.221"/>
+        <circle class="bh-eye-inner" cx="35" cy="35.31" r="10.041"/>
+      </svg>
+    </a>
+  </li>
+  <li id="bh-fenrir">
+    <h2>Fenrir</h2>
+    <a class="bh-button bh-fenrir" href="#bh-fenrir" aria-label="Ir, Fenrir">
+      <svg class="bh-progress" aria-hidden="true" viewBox="0 0 70 70">
+        <defs>
+          <clipPath id="bh-mitad-derecha"><rect x="35" width="35" height="70"/></clipPath>
+          <clipPath id="bh-mitad-izquierda"><rect width="35" height="70"/></clipPath>
+        </defs>
+        <circle class="bh-progress-circle" cx="35" cy="35" r="32.5"/>
+        <g clip-path="url(#bh-mitad-derecha)"><path class="bh-arc" d="M35 2.5a32.5 32.5 0 0 0 0 65"/></g>
+        <g clip-path="url(#bh-mitad-izquierda)"><path class="bh-arc bh-arc-final" d="M35 2.5a32.5 32.5 0 0 1 0 65"/></g>
+      </svg>
+      <span class="bh-label">Ir</span>
+    </a>
+  </li>
+</ul>
+</main>
+
+<script>
+// JS
+// Los 21 efectos y los enlaces a las muestras funcionan solo con HTML y CSS.
+</script>
+</body>
+</html>

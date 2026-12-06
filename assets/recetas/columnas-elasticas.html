@@ -1,0 +1,133 @@
+<!doctype html>
+<!--
+Columnas elásticas
+Las columnas avanzan a distintas velocidades y las fotos se estiran al acelerar.
+Uso: Dar ritmo a un archivo de viajes o a un catálogo editorial.
+Fuente: https://github.com/codrops/OnScrollColumnsRows (MIT)
+Fuente: https://github.com/codrops/ElasticGridScroll (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger.
+Adaptación: Cambia las columnas .el-column y el divisor de velocidad en el callback. Ajusta la paleta y el tiempo en .el-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+OnScrollColumnsRows · Copyright (c) 2009 - 2026 [Codrops](https://tympanus.net/codrops)
+ElasticGridScroll · Copyright (c) 2009 - 2026 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Columnas elásticas · Recetas de movimiento</title>
+<style>
+/* CSS */
+.el-page {margin:0}
+.el-root {
+  --el-paper:#edece2; --el-ink:#20281f; --el-accent:#bada5c; --el-ms:800;
+  --el-time:calc(var(--el-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--el-paper); color:var(--el-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.el-root *, .el-root *::before, .el-root *::after {box-sizing:border-box}
+.el-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.el-root img {display:block; max-width:100%; object-fit:cover; background:var(--el-accent)}
+.el-root a {color:inherit}
+.el-root button {font:inherit; cursor:pointer}
+.el-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.el-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.el-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.el-head p {max-width:58ch; margin:.65rem 0}
+.el-demo {max-width:78rem; margin:auto}
+.el-action {border:1px solid currentColor; color:var(--el-ink); background:var(--el-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.el-demo {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.4rem,2vw,2rem); overflow:clip}
+.el-column {display:grid; gap:1rem; align-content:start}
+.el-column img {width:100%; height:clamp(9rem,32vw,32rem)}
+@media (prefers-reduced-motion:reduce) {
+  .el-root *, .el-root *::before, .el-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="el-page">
+<!-- HTML -->
+<main class="el-root">
+<header class="el-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Columnas elásticas</h1>
+  <p>Las columnas avanzan a distintas velocidades y las fotos se estiran al acelerar.</p>
+</header>
+<div class="el-demo">
+<div class="el-column"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1022/800/600" width="800" height="600" alt="" decoding="async"></div>
+<div class="el-column"><img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1022/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1039/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1019/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1040/800/600" width="800" height="600" alt="" decoding="async"></div>
+<div class="el-column"><img src="https://picsum.photos/id/1039/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1019/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1040/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1050/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1067/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1074/800/600" width="800" height="600" alt="" decoding="async"></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.el-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--el-ms'));
+  const ready = window.gsap && window.ScrollTrigger;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const photos = all('.el-column img');
+    const settle = gsap.delayedCall(.1, () => {
+      gsap.to(photos, {scaleY:1, duration:ms / 1000, ease:'elastic.out(1,.5)', overwrite:'auto'});
+    }).pause();
+    all('.el-column').forEach((column, i) => {
+      gsap.to(column, {yPercent:-i * 8, ease:'none',
+        scrollTrigger:{trigger:q('.el-demo'), start:'top bottom', end:'bottom top', scrub:ms / 2400}});
+    });
+    ScrollTrigger.create({trigger:q('.el-demo'), start:'top bottom', end:'bottom top',
+      onUpdate(self) {
+        const speed = gsap.utils.clamp(-.13, .13, self.getVelocity() / 12500);
+        gsap.set(photos, {scaleY:1 + Math.abs(speed), transformOrigin:speed > 0 ? 'top' : 'bottom'});
+        settle.restart(true);
+      }
+    });
+    return () => { gsap.killTweensOf(photos); gsap.set(photos, {clearProps:'transform,transformOrigin'}); };
+  });
+})();
+</script>
+</body>
+</html>

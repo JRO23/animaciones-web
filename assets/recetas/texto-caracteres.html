@@ -1,0 +1,166 @@
+<!doctype html>
+<!--
+Taller de caracteres
+Diecinueve formas de revelar una frase, en cuerpo de lectura y en titular.
+Uso: Probar una entrada y elegirla para una pieza breve.
+Fuente: https://github.com/codrops/TextCharacterAnimations (MIT, Codrops 2009–2026).
+Dependencias: GSAP 3.13, SplitText, ScrollTrigger, Flip para Proofread y Lenis 1.3.30.
+Adaptación: Sirve la carpeta assets por HTTP. Los módulos ES requieren HTTP en esta receta y no se cargan desde file://.
+Cambia los textos y sus copias accesibles, y usa data-from para el texto anterior de Overtype.
+Los cuatro últimos efectos comparten ../caracteres/js/glText.js. Aviso MIT en ../caracteres/LICENSE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de caracteres · Biblioteca Codrops</title>
+<style>
+/* CSS */
+:root {color-scheme:dark; --color-bg:#142723; --papel:#f5f0df; --color-accent:#edbb7c}
+* {box-sizing:border-box}
+body {margin:0; background:var(--color-bg); color:var(--papel); font:1rem/1.5 system-ui,sans-serif}
+.tc-root {width:min(100% - 2rem,62rem); margin:0 auto; padding:clamp(2rem,6vw,5rem) 0 25vh}
+.tc-root h1 {font:normal clamp(2.8rem,7vw,5.5rem)/1 Georgia,serif; margin:0 0 1.5rem}
+.tc-controls {display:flex; flex-wrap:wrap; gap:.4rem}
+.tc-root button {font:inherit; background:transparent; color:inherit; border:1px solid #749289; border-radius:.25rem; padding:.4rem .7rem; cursor:pointer}
+.tc-root button[aria-pressed=true] {background:var(--papel); color:var(--color-bg)}
+.tc-root button:focus-visible {outline:3px solid var(--color-accent); outline-offset:2px}
+.tc-demo {border-block:1px solid #749289; margin-top:2rem; padding:1.25rem 0 3rem}
+.tc-head {display:flex; align-items:center; flex-wrap:wrap; gap:1rem; justify-content:space-between}
+.tc-head h2 {margin:0; font:500 1.1rem/1.2 system-ui,sans-serif}
+.tc-small {font:clamp(1rem,2vw,1.5rem)/1.35 Georgia,serif; margin:2.5rem 0}
+.tc-big {font:500 clamp(2.25rem,8vw,6.5rem)/1.04 Georgia,serif; color:var(--color-accent)}
+.tc-demo [data-line] {margin:0}
+.tc-sr {position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+[hidden] {display:none !important}
+@media (prefers-reduced-motion:reduce) {#tc-replay {display:none}}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+<script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+</head>
+<body>
+<!-- HTML -->
+<main class="tc-root">
+<h1>Taller de caracteres</h1>
+<div class="tc-controls" role="group" aria-label="Elegir efecto" hidden>
+<button type="button" data-module="cursorScramble" aria-pressed="true">Cursor Scramble</button>
+<button type="button" data-module="proofread" aria-pressed="false">Proofread</button>
+<button type="button" data-module="telegram" aria-pressed="false">Telegram</button>
+<button type="button" data-module="loupe" aria-pressed="false">Loupe</button>
+<button type="button" data-module="overtype" aria-pressed="false">Overtype</button>
+<button type="button" data-module="autocomplete" aria-pressed="false">Autocomplete</button>
+<button type="button" data-module="multiCursor" aria-pressed="false">Multi-cursor</button>
+<button type="button" data-module="swipe" aria-pressed="false">Swipe</button>
+<button type="button" data-module="t9" aria-pressed="false">T9</button>
+<button type="button" data-module="findAll" aria-pressed="false">Find All</button>
+<button type="button" data-module="collaborators" aria-pressed="false">Collaborators</button>
+<button type="button" data-module="liveCaptions" aria-pressed="false">Live Captions</button>
+<button type="button" data-module="voiceNote" aria-pressed="false">Voice Note</button>
+<button type="button" data-module="speedReader" aria-pressed="false">Speed Reader</button>
+<button type="button" data-module="screenReader" aria-pressed="false">Screen Reader</button>
+<button type="button" data-module="filament" aria-pressed="false">Filament</button>
+<button type="button" data-module="photocopy" aria-pressed="false">Photocopy</button>
+<button type="button" data-module="photon" aria-pressed="false">Photon</button>
+<button type="button" data-module="caustics" aria-pressed="false">Caustics</button>
+</div>
+<section class="tc-demo" aria-labelledby="tc-title">
+<div class="tc-head"><h2 id="tc-title">Cursor Scramble</h2><button type="button" id="tc-replay" hidden>Repetir efecto</button></div>
+<p class="tc-sr">Cae la tarde en el puerto. La luz vuelve al faro.</p>
+<div class="tc-small" aria-hidden="true">
+<p data-line data-from="Amanece en el muelle.">Cae la tarde en el puerto.</p>
+<p data-line data-from="El mar guarda silencio.">La luz vuelve al faro.</p>
+</div>
+<p class="tc-sr">ALTA MAR</p>
+<div class="tc-big" aria-hidden="true"><p data-line data-from="BAJAMAR">ALTA MAR</p></div>
+<p id="tc-status" role="status"></p>
+</section>
+</main>
+<script type="module">
+// JS
+await document.fonts.ready;
+if (window.gsap && window.SplitText && window.ScrollTrigger) {
+    gsap.registerPlugin(SplitText, ScrollTrigger);
+    if (window.Flip) gsap.registerPlugin(Flip);
+    const demo = document.querySelector('.tc-demo'), controls = document.querySelector('.tc-controls');
+    const blocks = [...demo.querySelectorAll('[aria-hidden="true"]')], replay = document.querySelector('#tc-replay');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)'), styles = new Map();
+    const gpu = new Set(['filament', 'photocopy', 'photon', 'caustics']);
+    let webgl, near = false, revision = 0, instances = [], triggers = [];
+    let selected = controls.querySelector('[aria-pressed=true]');
+    function hasWebGL() {
+        if (webgl !== undefined) return webgl;
+        const gl = document.createElement('canvas').getContext('webgl2');
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        return webgl = Boolean(gl);
+    }
+    function css(name) {
+        if (styles.has(name)) return styles.get(name);
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = '../caracteres/css/' + name.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + '.css';
+        const ready = new Promise((ok, fail) => { link.onload = ok; link.onerror = fail; });
+        styles.set(name, ready);
+        ready.catch(() => { styles.delete(name); link.remove(); });
+        document.head.append(link);
+        return ready;
+    }
+    async function build() {
+        const id = ++revision, status = document.querySelector('#tc-status');
+        triggers.forEach(t => t.kill()); triggers = [];
+        instances.forEach(effect => { if (motion.matches) effect.show(); effect.destroy(); });
+        instances = []; replay.hidden = true; status.textContent = '';
+        if (!near || motion.matches) return;
+        let name = selected.dataset.module;
+        try {
+            if (gpu.has(name) && !hasWebGL()) {
+                name = 'findAll'; status.textContent = 'Este navegador muestra Find All como alternativa a WebGL2.';
+            }
+            if (name === 'proofread' && !window.Flip) throw Error('Flip');
+            const [module] = await Promise.all([import('../caracteres/js/' + name + '.js'), css(name)]);
+            if (id !== revision) return;
+            const Effect = module[name[0].toUpperCase() + name.slice(1)];
+            for (const block of blocks) {
+                const effect = new Effect(block);
+                instances.push(effect);
+                if (block.getBoundingClientRect().top <= innerHeight * .8) effect.play();
+                else triggers.push(ScrollTrigger.create({trigger:block, start:'top 80%', once:true, onEnter:() => effect.play()}));
+            }
+            replay.hidden = false;
+        } catch (error) {
+            if (id !== revision) return;
+            triggers.forEach(t => t.kill()); instances.forEach(effect => effect.destroy());
+            triggers = []; instances = [];
+            status.textContent = 'No se pudo cargar el efecto. El texto está disponible.';
+        }
+    }
+    new IntersectionObserver(([entry]) => {
+        near = entry.isIntersecting;
+        if (near && !instances.length) build();
+        else if (!near && !instances.length) revision++;
+    }, {rootMargin:innerHeight + 'px 0px'}).observe(demo);
+    controls.hidden = false;
+    controls.onclick = event => {
+        const button = event.target.closest('[data-module]');
+        if (!button || selected === button) return;
+        selected.setAttribute('aria-pressed', 'false'); selected = button;
+        selected.setAttribute('aria-pressed', 'true'); document.querySelector('#tc-title').textContent = button.textContent;
+        build();
+    };
+    replay.onclick = () => { triggers.forEach(t => t.kill()); instances.forEach(effect => effect.play()); };
+    motion.addEventListener('change', build);
+    ScrollTrigger.addEventListener('refresh', () => instances.forEach(effect => effect.refresh()));
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        if (!window.Lenis) return;
+        const lenis = new Lenis(), tick = t => lenis.raf(t * 1000);
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
+        return () => { gsap.ticker.remove(tick); lenis.destroy(); };
+    });
+    ScrollTrigger.refresh();
+}
+</script>
+</body>
+</html>

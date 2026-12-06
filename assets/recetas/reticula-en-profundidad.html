@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+Retícula en profundidad
+Tres estudios de perspectiva hacen atravesar, plegar y girar fotografías con el scroll.
+Uso: Abrir un archivo fotográfico con una secuencia espacial.
+Fuente: https://github.com/codrops/Scroll3DGrid (MIT)
+Fuente: https://github.com/codrops/Staggered3DGridAnimations (MIT)
+Fuente: https://github.com/codrops/RotatingOnScrollAnimations (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger.
+Adaptación: Cada .rp-scene contiene una rejilla; ajusta z, rotationY y stagger. Ajusta la paleta y el tiempo en .rp-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+Scroll3DGrid · Copyright (c) 2009 - 2022 [Codrops](https://tympanus.net/codrops)
+Staggered3DGridAnimations · Copyright (c) 2009 - 2024 [Codrops](https://tympanus.net/codrops)
+RotatingOnScrollAnimations · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retícula en profundidad · Recetas de movimiento</title>
+<style>
+/* CSS */
+.rp-page {margin:0}
+.rp-root {
+  --rp-paper:#181e29; --rp-ink:#f1eee6; --rp-accent:#a9c7e0; --rp-ms:800;
+  --rp-time:calc(var(--rp-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--rp-paper); color:var(--rp-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.rp-root *, .rp-root *::before, .rp-root *::after {box-sizing:border-box}
+.rp-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.rp-root img {display:block; max-width:100%; object-fit:cover; background:var(--rp-accent)}
+.rp-root a {color:inherit}
+.rp-root button {font:inherit; cursor:pointer}
+.rp-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.rp-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.rp-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.rp-head p {max-width:58ch; margin:.65rem 0}
+.rp-demo {max-width:78rem; margin:auto}
+.rp-action {border:1px solid currentColor; color:var(--rp-ink); background:var(--rp-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.rp-panel {min-height:105svh; display:grid; align-content:center; overflow:clip}
+.rp-panel h2 {font:italic 2rem Georgia,serif}
+.rp-scene {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1vw; perspective:850px; padding:3vw}
+.rp-scene img {width:100%; height:clamp(6rem,18vw,16rem)}
+@media (prefers-reduced-motion:reduce) {
+  .rp-root *, .rp-root *::before, .rp-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="rp-page">
+<!-- HTML -->
+<main class="rp-root">
+<header class="rp-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Retícula en profundidad</h1>
+  <p>Tres estudios de perspectiva hacen atravesar, plegar y girar fotografías con el scroll.</p>
+</header>
+<div class="rp-demo">
+<section class="rp-panel"><h2>Travesía</h2><div class="rp-scene"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1022/800/600" width="800" height="600" alt="" decoding="async"></div></section>
+<section class="rp-panel"><h2>Abanico</h2><div class="rp-scene"><img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1022/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1039/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1019/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1040/800/600" width="800" height="600" alt="" decoding="async"></div></section>
+<section class="rp-panel"><h2>Órbita</h2><div class="rp-scene"><img src="https://picsum.photos/id/1039/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1019/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1040/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1050/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1067/800/600" width="800" height="600" alt="" decoding="async">
+<img src="https://picsum.photos/id/1074/800/600" width="800" height="600" alt="" decoding="async"></div></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.rp-root');
+  const all = selector => [...root.querySelectorAll(selector)];
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--rp-ms'));
+  const ready = window.gsap && window.ScrollTrigger;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const variants = [
+      {z:i => -900 - i * 120, xPercent:i => (i % 3 - 1) * 165, rotationY:-22},
+      {z:-440, rotationX:-80, transformOrigin:'50% 100%', stagger:{amount:.6, from:'center'}},
+      {rotation:i => i % 2 ? 105 : -105, xPercent:i => Math.sin(i) * 35, rotationY:40}
+    ];
+    all('.rp-scene').forEach((scene, i) => {
+      gsap.from(scene.children, {...variants[i], ease:'none',
+        scrollTrigger:{trigger:scene, start:'top bottom', end:'center center', scrub:ms / 2400}});
+    });
+  });
+})();
+</script>
+</body>
+</html>

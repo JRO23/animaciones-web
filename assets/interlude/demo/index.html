@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Servir por HTTP(S). file:// no permite cargar los módulos y hacer fetch de las páginas. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Un cuaderno fotográfico sobre las formas del paisaje.">
+  <title>Atlas de paso · Atlas de paso</title>
+  <link rel="stylesheet" href="../interlude.css">
+  <link rel="stylesheet" href="demo.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
+  <script type="importmap">
+{
+  "imports": {
+    "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/+esm",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+    "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+  }
+}
+  </script>
+  <script type="module" src="./demo.js"></script>
+</head>
+<body>
+  <main data-interlude-root class="folio folio-index">
+    <header>
+      <a class="mark" href="index.html" aria-label="Atlas de paso, inicio"><i aria-hidden="true"></i> Atlas de paso</a>
+      <nav aria-label="Páginas">
+          <a href="index.html" aria-current="page">Índice</a>
+          <a href="about.html">Acerca del atlas</a>
+          <a href="work.html">Colección</a>
+      </nav>
+    </header>
+    <div class="mast">
+      <div>
+        <p class="eyebrow">Cuaderno de paisaje <span>/</span> Lámina 01</p>
+        <h1>Atlas de paso</h1>
+      </div>
+      <div class="choice">
+        <label for="effect">Transición de página</label>
+        <select id="effect" data-choice aria-label="Transición de página">
+          <option value="peel">Peel</option>
+        </select>
+      </div>
+    </div>
+    <figure>
+      <img src="https://picsum.photos/id/1015/1600/900" width="1600" height="900" alt="Fotografía de paisaje de la serie Orillas" fetchpriority="high">
+      <figcaption><span>Orillas <b>/</b> El curso del agua</span><span>01 / 03</span></figcaption>
+    </figure>
+    <section id="cuaderno" aria-labelledby="nota">
+      <h2 id="nota">El curso del agua</h2>
+      <div><p>El río dibuja una línea entre dos laderas. Desde la altura, esa curva da escala al valle.</p><a class="next" href="about.html">Ver acerca del atlas <span aria-hidden="true">↗</span></a></div>
+    </section>
+    <script type="module" data-interlude-run>
+      import { mountControls } from './demo.js';
+      mountControls();
+    </script>
+  </main>
+</body>
+</html>

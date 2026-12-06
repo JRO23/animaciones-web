@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+Tres entradas de texto
+Las letras ganan nitidez, se estiran al caer o resaltan una frase en perspectiva.
+Uso: Destacar una promesa de marca, un material o un dato breve.
+Fuente: https://github.com/codrops/ScrollBlurTypography (MIT)
+Fuente: https://github.com/codrops/OnScrollTypographyAnimations (MIT)
+Fuente: https://github.com/codrops/OnScrollTextHighlight (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger + SplitText.
+Adaptación: Elige uno de los tres bloques .ts-panel y ajusta la distancia y la separación de letras en variants. Ajusta la paleta y el tiempo en .ts-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+ScrollBlurTypography · Copyright (c) 2009 - 2024 [Codrops](https://tympanus.net/codrops)
+OnScrollTypographyAnimations · Copyright (c) 2009 - 2022 [Codrops](https://tympanus.net/codrops)
+OnScrollTextHighlight · Copyright (c) 2009 - 2022 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tres entradas de texto · Recetas de movimiento</title>
+<style>
+/* CSS */
+.ts-page {margin:0}
+.ts-root {
+  --ts-paper:#f3ece2; --ts-ink:#35231d; --ts-accent:#e9a778; --ts-ms:800;
+  --ts-time:calc(var(--ts-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--ts-paper); color:var(--ts-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.ts-root *, .ts-root *::before, .ts-root *::after {box-sizing:border-box}
+.ts-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.ts-root img {display:block; max-width:100%; object-fit:cover; background:var(--ts-accent)}
+.ts-root a {color:inherit}
+.ts-root button {font:inherit; cursor:pointer}
+.ts-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.ts-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.ts-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.ts-head p {max-width:58ch; margin:.65rem 0}
+.ts-demo {max-width:78rem; margin:auto}
+.ts-action {border:1px solid currentColor; color:var(--ts-ink); background:var(--ts-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.ts-panel {min-height:80svh; display:grid; align-content:center; border-bottom:1px solid currentColor}
+.ts-panel h2 {perspective:600px; font:500 clamp(2.65rem,8vw,7rem)/1.12 Georgia,serif; margin:.15em 0}
+.ts-panel em {background:var(--ts-accent)}
+.ts-panel p {font:1rem ui-monospace,monospace}
+.ts-demo {padding-bottom:30svh}
+@media (prefers-reduced-motion:reduce) {
+  .ts-root *, .ts-root *::before, .ts-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="ts-page">
+<!-- HTML -->
+<main class="ts-root">
+<header class="ts-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Tres entradas de texto</h1>
+  <p>Las letras ganan nitidez, se estiran al caer o resaltan una frase en perspectiva.</p>
+</header>
+<div class="ts-demo">
+<section class="ts-panel"><p>Enfoque</p><h2>El aire se aclara.</h2></section>
+<section class="ts-panel"><p>Caída elástica</p><h2>Materia en reposo.</h2></section>
+<section class="ts-panel"><p>Énfasis</p><h2>Una idea. <em>Hecho para durar.</em></h2></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.ts-root');
+  const all = selector => [...root.querySelectorAll(selector)];
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--ts-ms'));
+  const ready = window.gsap && window.ScrollTrigger && window.SplitText;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger, SplitText);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const variants = [
+      {filter:'blur(10px)', opacity:.15, stagger:.05, ease:'none'},
+      {yPercent:105, scaleY:2.3, scaleX:.7, transformOrigin:'50% 0%', stagger:.03, ease:'back.out(1.6)'},
+      {z:220, rotationX:-45, opacity:0, stagger:.04, ease:'power2.out'}
+    ];
+    const splits = all('.ts-panel h2').map((heading, i) => {
+      const target = heading.querySelector('em') || heading;
+      const split = SplitText.create(target, {type:'words,chars', tag:'span'});
+      gsap.from(split.chars, {...variants[i], duration:ms / 1000,
+        scrollTrigger:{trigger:heading, start:'top 87%', end:'bottom 52%', scrub:ms / 2400}});
+      return split;
+    });
+    return () => splits.forEach(split => split.revert());
+  });
+})();
+</script>
+</body>
+</html>

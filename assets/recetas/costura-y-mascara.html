@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+Costura de paisaje
+Una curva recorta la unión entre foto y papel; más abajo, un pliegue intercambia dos paisajes.
+Uso: Conectar la portada de un destino con su itinerario.
+Fuente: https://github.com/codrops/OnScrollPathAnimations (MIT)
+Fuente: https://github.com/codrops/OnScrollShapeMorph (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger.
+Adaptación: Conserva los comandos del path al cambiar su curvatura. Sustituye las fotos de .cm-fold. Ajusta la paleta y el tiempo en .cm-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+OnScrollPathAnimations · Copyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)
+OnScrollShapeMorph · Copyright (c) 2009 - 2022 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Costura de paisaje · Recetas de movimiento</title>
+<style>
+/* CSS */
+.cm-page {margin:0}
+.cm-root {
+  --cm-paper:#edece2; --cm-ink:#20281f; --cm-accent:#bada5c; --cm-ms:800;
+  --cm-time:calc(var(--cm-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--cm-paper); color:var(--cm-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.cm-root *, .cm-root *::before, .cm-root *::after {box-sizing:border-box}
+.cm-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.cm-root img {display:block; max-width:100%; object-fit:cover; background:var(--cm-accent)}
+.cm-root a {color:inherit}
+.cm-root button {font:inherit; cursor:pointer}
+.cm-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.cm-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.cm-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.cm-head p {max-width:58ch; margin:.65rem 0}
+.cm-demo {max-width:78rem; margin:auto}
+.cm-action {border:1px solid currentColor; color:var(--cm-ink); background:var(--cm-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.cm-hero,.cm-fold {position:relative}
+.cm-hero img {width:100%; height:68svh}
+.cm-hero svg {position:absolute; bottom:-1px; width:100%; height:32%; fill:var(--cm-paper)}
+.cm-paper {padding:10vh 0 42vh}
+.cm-paper h2 {font:clamp(2.2rem,6vw,5rem)/1 Georgia,serif; margin:0}
+.cm-fold {max-width:54rem; margin:10vh auto 0; background:var(--cm-accent); display:grid; perspective:800px}
+.cm-fold img {width:100%; height:52svh; grid-area:1/1}
+.cm-fold img:last-child {clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%)}
+@media (prefers-reduced-motion:reduce) {
+  .cm-root *, .cm-root *::before, .cm-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="cm-page">
+<!-- HTML -->
+<main class="cm-root">
+<header class="cm-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Costura de paisaje</h1>
+  <p>Una curva recorta la unión entre foto y papel; más abajo, un pliegue intercambia dos paisajes.</p>
+</header>
+<div class="cm-demo">
+<section class="cm-hero"><img src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="Valle de montaña" decoding="async"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 Q25 0 50 12 T100 10 V24 H0 Z"/></svg></section>
+<section class="cm-paper"><h2>Cuaderno de campo</h2><p>Del valle al bosque.</p><div class="cm-fold"><img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="Vista del valle" decoding="async"><img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="Vista del bosque" decoding="async"></div></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.cm-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--cm-ms'));
+  const ready = window.gsap && window.ScrollTrigger;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.to(q('.cm-hero path'), {attr:{d:'M0 3 Q25 24 50 9 T100 2 V24 H0 Z'}, ease:'none',
+      scrollTrigger:{trigger:q('.cm-hero svg'), start:'top bottom', end:'bottom top', scrub:ms / 2400}});
+    const [first, second] = all('.cm-fold img');
+    const line = 'polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%)';
+    const open = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
+    gsap.timeline({scrollTrigger:{trigger:q('.cm-fold'), start:'top 82%', end:'center 40%', scrub:ms / 2400}})
+      .fromTo(first, {clipPath:open}, {clipPath:line, rotationY:18, ease:'sine.in'})
+      .fromTo(second, {clipPath:line, rotationY:-18}, {clipPath:open, rotationY:0, ease:'sine.out'});
+  });
+})();
+</script>
+</body>
+</html>

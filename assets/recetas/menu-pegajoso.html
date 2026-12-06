@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+Menú de miel
+Al despegarse una foto del menú fijo, un hilo de color se estira y se rompe.
+Uso: Conectar el índice de una colección con sus capítulos.
+Fuente: https://github.com/codrops/GooeyStickyMenu (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Ajusta el alcance de 100 px y las curvas del path de .gp-liquid; los enlaces apuntan a cada capítulo. Ajusta la paleta y el tiempo en .gp-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+GooeyStickyMenu · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menú de miel · Recetas de movimiento</title>
+<style>
+/* CSS */
+.gp-page {margin:0}
+.gp-root {
+  --gp-paper:#e7eee8; --gp-ink:#173529; --gp-accent:#a2cab4; --gp-ms:800;
+  --gp-time:calc(var(--gp-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--gp-paper); color:var(--gp-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.gp-root *, .gp-root *::before, .gp-root *::after {box-sizing:border-box}
+.gp-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.gp-root img {display:block; max-width:100%; object-fit:cover; background:var(--gp-accent)}
+.gp-root a {color:inherit}
+.gp-root button {font:inherit; cursor:pointer}
+.gp-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.gp-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.gp-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.gp-head p {max-width:58ch; margin:.65rem 0}
+.gp-demo {max-width:78rem; margin:auto}
+.gp-action {border:1px solid currentColor; color:var(--gp-ink); background:var(--gp-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.gp-sticky {position:sticky; top:1rem; z-index:1; width:max-content; margin:auto}
+.gp-sticky nav {position:relative; z-index:1; display:flex; background:var(--gp-ink); color:var(--gp-paper); border-radius:2rem; padding:.2rem .65rem}
+.gp-sticky a {padding:.65rem; text-underline-offset:.2em}
+.gp-liquid {position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; fill:var(--gp-ink)}
+.gp-chapter {padding:18svh 0 30svh; scroll-margin-top:3rem}
+.gp-chapter h2 {margin:0; font:italic clamp(2.3rem,6vw,5rem) Georgia,serif}
+.gp-chapter img {width:100%; height:56svh}
+.gp-demo {padding-bottom:25svh}
+@media (prefers-reduced-motion:reduce) {
+  .gp-root *, .gp-root *::before, .gp-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="gp-page">
+<!-- HTML -->
+<main class="gp-root">
+<header class="gp-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Menú de miel</h1>
+  <p>Al despegarse una foto del menú fijo, un hilo de color se estira y se rompe.</p>
+</header>
+<div class="gp-demo">
+<div class="gp-sticky"><nav aria-label="Paisajes"><a href="#gp-valle">Valle</a><a href="#gp-costa">Costa</a></nav><svg class="gp-liquid" aria-hidden="true"><path/></svg></div>
+<section class="gp-chapter" id="gp-valle"><h2>Valle</h2><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"></section>
+<section class="gp-chapter" id="gp-costa"><h2>Costa</h2><img src="https://picsum.photos/id/1050/800/600" width="800" height="600" alt="" decoding="async"></section>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.gp-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--gp-ms'));
+  const menu = q('.gp-sticky'), path = q('.gp-liquid path');
+  const pictures = all('.gp-chapter img');
+  let frame = 0, held = null, lastEdge, snap;
+  function draw() {
+    frame = 0;
+    const box = menu.getBoundingClientRect();
+    const edge = box.bottom;
+    const center = box.width / 2;
+    const base = box.height - 2;
+    path.removeAttribute('d');
+    if (motion.matches) { held = null; return; }
+    for (const img of pictures) {
+      const photo = img.getBoundingClientRect();
+      if (photo.top <= edge && photo.bottom >= edge) held = img;
+    }
+    if (!held) return;
+    const photo = held.getBoundingClientRect();
+    const gap = photo.top - edge;
+    // La imagen sale por arriba o por debajo; la hebra tiene su raíz en el borde más cercano.
+    const above = photo.bottom < box.top;
+    const length = above ? box.top - photo.bottom : gap;
+    const sign = above ? -1 : 1;
+    if (length > 100) {
+      held = null;
+      if (lastEdge > 0) {
+        snap?.cancel();
+        snap = menu.animate([{transform:'scaleY(.94)'},{transform:'scaleY(1.035)'},{transform:'none'}], {duration:ms*.38});
+      }
+    } else if (length > 0) {
+      const y = above ? 2 : base, tip = y + sign*(length+3), mid = (y+tip)/2;
+      const foot = 14 - length*.08, neck = 8 - length*.065;
+      path.setAttribute('d', 'M '+(center-24)+' '+y+' Q '+(center-neck)+' '+y+' '+(center-neck)+' '+mid+
+        ' T '+(center-foot)+' '+tip+' L '+(center+foot)+' '+tip+' Q '+(center+neck)+' '+mid+' '+(center+neck)+' '+mid+
+        ' Q '+(center+neck)+' '+y+' '+(center+24)+' '+y+' Z');
+    }
+    lastEdge = length;
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
+  addEventListener('scroll', schedule, {passive:true});
+  addEventListener('resize', schedule);
+  motion.addEventListener('change', schedule);
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<!--
+Botón que se deshace
+El botón se desintegra de un lado al otro en pequeñas motas y vuelve a formarse.
+Uso: Confirmar que se ha guardado un artículo en una lista.
+Fuente: https://github.com/codrops/ParticleEffectsButtons (sin licencia explícita: usar solo como inspiración, código reescrito)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Edita la etiqueta del botón y la cantidad de motas en burst(). Ajusta la paleta y el tiempo en .bp-root (tiempo en milisegundos).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botón que se deshace · Recetas de movimiento</title>
+<style>
+/* CSS */
+.bp-page {margin:0}
+.bp-root {
+  --bp-paper:#f2ebdf; --bp-ink:#352d25; --bp-accent:#e4bb7f; --bp-ms:800;
+  --bp-time:calc(var(--bp-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--bp-paper); color:var(--bp-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.bp-root *, .bp-root *::before, .bp-root *::after {box-sizing:border-box}
+.bp-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.bp-root img {display:block; max-width:100%; object-fit:cover; background:var(--bp-accent)}
+.bp-root a {color:inherit}
+.bp-root button {font:inherit; cursor:pointer}
+.bp-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.bp-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.bp-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.bp-head p {max-width:58ch; margin:.65rem 0}
+.bp-demo {max-width:78rem; margin:auto}
+.bp-action {border:1px solid currentColor; color:var(--bp-ink); background:var(--bp-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.bp-field {min-height:50svh; display:grid; place-content:center; justify-items:center}
+.bp-anchor {position:relative}
+.bp-dust {position:absolute; inset:0; pointer-events:none}
+.bp-dust i {position:absolute; background:var(--bp-ink); width:.3rem; height:.3rem; border-radius:50%}
+.bp-field p {min-height:1.5em}
+@media (prefers-reduced-motion:reduce) {
+  .bp-root *, .bp-root *::before, .bp-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="bp-page">
+<!-- HTML -->
+<main class="bp-root">
+<header class="bp-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Botón que se deshace</h1>
+  <p>El botón se desintegra de un lado al otro en pequeñas motas y vuelve a formarse.</p>
+</header>
+<div class="bp-demo">
+<div class="bp-field"><div class="bp-anchor"><button class="bp-action" type="button">Guardar pieza</button><div class="bp-dust" aria-hidden="true"></div></div><p role="status">Pieza disponible</p></div>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.bp-root');
+  const q = selector => root.querySelector(selector);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--bp-ms'));
+  const control = q('button'), dust = q('.bp-dust');
+  let saved = false, busy = false;
+  function burst() {
+    const width = control.offsetWidth, height = control.offsetHeight;
+    for (let i = 0; i < 48; i++) {
+      const mote = document.createElement('i');
+      const fraction = i / 47;
+      mote.style.left = fraction * width + 'px';
+      mote.style.top = (.16 + .68 * Math.random()) * height + 'px';
+      dust.append(mote);
+      const dx = 12 + Math.random()*45, dy = (Math.random()-.5)*90;
+      mote.animate([{opacity:1, transform:'translate(0) scale(1)'},{opacity:0, transform:'translate('+dx+'px,'+dy+'px) scale(.2)'}],
+        {duration:ms*.65, delay:fraction*ms*.4, fill:'both', easing:'ease-out'}).finished.then(() => mote.remove());
+    }
+  }
+  control.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    const full = 'inset(0 0 0 0)', empty = 'inset(0 0 0 100%)';
+    if (!motion.matches) {
+      burst();
+      await control.animate([{clipPath:full},{clipPath:empty}], {duration:ms*.48}).finished;
+    }
+    saved = !saved;
+    control.textContent = saved ? 'Quitar pieza' : 'Guardar pieza';
+    q('[role=status]').textContent = saved ? 'Pieza guardada en tu lista' : 'Pieza retirada de tu lista';
+    if (!motion.matches) await control.animate([{clipPath:empty},{clipPath:full}], {duration:ms*.4}).finished;
+    busy = false;
+  });
+})();
+</script>
+</body>
+</html>

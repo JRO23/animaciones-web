@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+Fotografía entre letras
+Un paisaje se desplaza detrás de letras que forman una ventana.
+Uso: Anunciar una colección o un destino con un cartel tipográfico.
+Fuente: https://github.com/codrops/TextClipScroll (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger.
+Adaptación: Cambia el texto SVG, su textLength y la imagen de .ct-poster. Ajusta la paleta y el tiempo en .ct-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+TextClipScroll · Copyright (c) 2009 - 2022 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotografía entre letras · Recetas de movimiento</title>
+<style>
+/* CSS */
+.ct-page {margin:0}
+.ct-root {
+  --ct-paper:#f3ece2; --ct-ink:#35231d; --ct-accent:#e9a778; --ct-ms:800;
+  --ct-time:calc(var(--ct-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--ct-paper); color:var(--ct-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.ct-root *, .ct-root *::before, .ct-root *::after {box-sizing:border-box}
+.ct-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.ct-root img {display:block; max-width:100%; object-fit:cover; background:var(--ct-accent)}
+.ct-root a {color:inherit}
+.ct-root button {font:inherit; cursor:pointer}
+.ct-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.ct-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.ct-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.ct-head p {max-width:58ch; margin:.65rem 0}
+.ct-demo {max-width:78rem; margin:auto}
+.ct-action {border:1px solid currentColor; color:var(--ct-ink); background:var(--ct-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.ct-poster {margin:32svh auto 55svh; background:var(--ct-ink)}
+.ct-poster svg {display:block; width:100%}
+.ct-poster text {font:900 170px system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce) {
+  .ct-root *, .ct-root *::before, .ct-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="ct-page">
+<!-- HTML -->
+<main class="ct-root">
+<header class="ct-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Fotografía entre letras</h1>
+  <p>Un paisaje se desplaza detrás de letras que forman una ventana.</p>
+</header>
+<div class="ct-demo">
+<div class="ct-poster"><svg viewBox="0 0 800 450" role="img" aria-label="Cartel: Sierra"><defs><clipPath id="ct-letters"><text x="400" y="270" text-anchor="middle" textLength="740" lengthAdjust="spacingAndGlyphs">SIERRA</text></clipPath></defs>
+<g clip-path="url(#ct-letters)"><rect width="800" height="450" fill="var(--ct-accent)"/><image href="https://picsum.photos/id/1015/1000/700" x="-100" y="-100" width="1000" height="650" preserveAspectRatio="xMidYMid slice"/></g></svg></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.ct-root');
+  const q = selector => root.querySelector(selector);
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--ct-ms'));
+  const ready = window.gsap && window.ScrollTrigger;
+  if (ready) {
+    gsap.registerPlugin(ScrollTrigger);
+    Promise.allSettled([document.fonts.ready, ...[...root.querySelectorAll('img')].map(img => img.decode())])
+      .then(() => ScrollTrigger.refresh());
+  }
+  if (!ready) return;
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const timeline = gsap.timeline({defaults:{ease:'none'},
+      scrollTrigger:{trigger:q('.ct-poster'), start:'top bottom', end:'bottom top', scrub:ms / 2400}});
+    timeline.fromTo(q('.ct-poster text'), {attr:{y:165}}, {attr:{y:350}})
+      .fromTo(q('.ct-poster image'), {attr:{y:-175}}, {attr:{y:0}}, 0);
+  });
+})();
+</script>
+</body>
+</html>

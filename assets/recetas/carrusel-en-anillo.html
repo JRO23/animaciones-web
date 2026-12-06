@@ -1,0 +1,142 @@
+<!doctype html>
+<!--
+Carrusel en anillo
+Las fotografías forman un cilindro que gira al desplazarse, arrastrar o usar las flechas.
+Uso: Explorar una pequeña colección de piezas desde una portada.
+Fuente: https://github.com/codrops/3DCarousel (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Edita las figuras de .ca-wheel; el radio se calcula con su ancho y cantidad. Ajusta la paleta y el tiempo en .ca-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+3DCarousel · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrusel en anillo · Recetas de movimiento</title>
+<style>
+/* CSS */
+.ca-page {margin:0}
+.ca-root {
+  --ca-paper:#181e29; --ca-ink:#f1eee6; --ca-accent:#a9c7e0; --ca-ms:800;
+  --ca-time:calc(var(--ca-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--ca-paper); color:var(--ca-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.ca-root *, .ca-root *::before, .ca-root *::after {box-sizing:border-box}
+.ca-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.ca-root img {display:block; max-width:100%; object-fit:cover; background:var(--ca-accent)}
+.ca-root a {color:inherit}
+.ca-root button {font:inherit; cursor:pointer}
+.ca-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.ca-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.ca-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.ca-head p {max-width:58ch; margin:.65rem 0}
+.ca-demo {max-width:78rem; margin:auto}
+.ca-action {border:1px solid currentColor; color:var(--ca-ink); background:var(--ca-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.ca-stage {height:50svh; display:grid; place-items:center; overflow:hidden; perspective:850px; touch-action:pan-y}
+.ca-wheel {display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem}
+.ca-wheel figure {margin:0}
+.ca-wheel img {width:100%; height:auto}
+.ca-controls {display:flex; justify-content:center; gap:.75rem}
+.ca-controls button {background:var(--ca-accent); color:#17202e; border:0; border-radius:2em; min-height:44px; padding:.6em 1.2em}
+.ca-active .ca-runway {height:155svh}
+.ca-active .ca-pin {position:sticky; top:7vh}
+.ca-active .ca-wheel {width:clamp(5.5rem,19vw,13rem); aspect-ratio:4/3; position:relative; transform-style:preserve-3d}
+.ca-active .ca-wheel figure {position:absolute; inset:0; backface-visibility:hidden}
+.ca-active .ca-stage {cursor:grab}
+.ca-active .ca-stage:active {cursor:grabbing}
+.ca-root:not(.ca-active) .ca-controls {display:none}
+@media (prefers-reduced-motion:reduce) {
+  .ca-root *, .ca-root *::before, .ca-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="ca-page">
+<!-- HTML -->
+<main class="ca-root">
+<header class="ca-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Carrusel en anillo</h1>
+  <p>Las fotografías forman un cilindro que gira al desplazarse, arrastrar o usar las flechas.</p>
+</header>
+<div class="ca-demo">
+<div class="ca-runway"><div class="ca-pin"><div class="ca-stage"><div class="ca-wheel"><figure><img src="https://picsum.photos/id/1015/480/360" width="480" height="360" alt="Paisaje 1" decoding="async"></figure>
+<figure><img src="https://picsum.photos/id/1016/480/360" width="480" height="360" alt="Paisaje 2" decoding="async"></figure>
+<figure><img src="https://picsum.photos/id/1018/480/360" width="480" height="360" alt="Paisaje 3" decoding="async"></figure>
+<figure><img src="https://picsum.photos/id/1036/480/360" width="480" height="360" alt="Paisaje 4" decoding="async"></figure>
+<figure><img src="https://picsum.photos/id/1043/480/360" width="480" height="360" alt="Paisaje 5" decoding="async"></figure>
+<figure><img src="https://picsum.photos/id/1022/480/360" width="480" height="360" alt="Paisaje 6" decoding="async"></figure>
+<figure><img src="https://picsum.photos/id/1039/480/360" width="480" height="360" alt="Paisaje 7" decoding="async"></figure>
+<figure><img src="https://picsum.photos/id/1019/480/360" width="480" height="360" alt="Paisaje 8" decoding="async"></figure></div></div>
+<div class="ca-controls"><button class="ca-prev" type="button">← Girar</button><button class="ca-next" type="button">Girar →</button></div></div></div>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.ca-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--ca-ms'));
+  const stage = q('.ca-stage'), wheel = q('.ca-wheel'), track = q('.ca-runway');
+  const cards = all('.ca-wheel figure'), step = 360 / cards.length;
+  let angle = 0, displayed = 0, origin, last, frame = 0;
+  function paint() {
+    frame = 0;
+    if (motion.matches) return;
+    const radius = (wheel.clientWidth + 14) / (2 * Math.tan(Math.PI / cards.length));
+    const range = Math.max(1, track.offsetHeight - stage.offsetHeight);
+    const progress = Math.max(0, Math.min(1, -track.getBoundingClientRect().top / range));
+    cards.forEach((card,i) => { card.style.transform = 'rotateY('+i*step+'deg) translateZ('+radius+'px)'; });
+    displayed += (angle-displayed) * Math.min(1, 135/ms);
+    wheel.style.transform = 'translateZ('+(-radius)+'px) rotateY('+(displayed-progress*150)+'deg)';
+    if (Math.abs(angle-displayed) > .03) schedule();
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
+  function configure() {
+    root.classList.toggle('ca-active', !motion.matches);
+    if (motion.matches) { wheel.style.transform = ''; cards.forEach(c => c.style.transform = ''); }
+    else schedule();
+  }
+  function turn(degrees) { angle += degrees; schedule(); }
+  q('.ca-prev').addEventListener('click', () => turn(step));
+  q('.ca-next').addEventListener('click', () => turn(-step));
+  stage.addEventListener('pointerdown', e => {
+    if (motion.matches) return;
+    origin = e.clientX; last = angle; stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (origin !== undefined) { angle = last + (e.clientX-origin)*.3; schedule(); }
+  });
+  stage.addEventListener('lostpointercapture', () => { origin = undefined; });
+  stage.addEventListener('dragstart', e => e.preventDefault());
+  addEventListener('scroll', schedule, {passive:true});
+  new ResizeObserver(schedule).observe(stage);
+  motion.addEventListener('change', configure);
+  configure();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+Tinta y subrayado
+Un disco de tinta llena el botón y un subrayado sale por el extremo opuesto al de entrada.
+Uso: Distinguir la acción principal del enlace secundario de una ficha.
+Fuente: https://github.com/codrops/ButtonHoverStyles (MIT)
+Fuente: https://github.com/codrops/LineHoverStyles (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Modifica los pseudoelementos de .bs-ink y .bs-line y conserva sus estados de foco. Ajusta la paleta y el tiempo en .bs-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+ButtonHoverStyles · Copyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)
+LineHoverStyles · Copyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinta y subrayado · Recetas de movimiento</title>
+<style>
+/* CSS */
+.bs-page {margin:0}
+.bs-root {
+  --bs-paper:#f2ebdf; --bs-ink:#352d25; --bs-accent:#e4bb7f; --bs-ms:800;
+  --bs-time:calc(var(--bs-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--bs-paper); color:var(--bs-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.bs-root *, .bs-root *::before, .bs-root *::after {box-sizing:border-box}
+.bs-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.bs-root img {display:block; max-width:100%; object-fit:cover; background:var(--bs-accent)}
+.bs-root a {color:inherit}
+.bs-root button {font:inherit; cursor:pointer}
+.bs-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.bs-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.bs-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.bs-head p {max-width:58ch; margin:.65rem 0}
+.bs-demo {max-width:78rem; margin:auto}
+.bs-action {border:1px solid currentColor; color:var(--bs-ink); background:var(--bs-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.bs-sample {min-height:43svh; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:2rem}
+.bs-sample a {position:relative; display:inline-block; text-decoration:none}
+.bs-ink {isolation:isolate; overflow:hidden; padding:1em 2em; border:1px solid; border-radius:3em}
+.bs-ink::before {content:""; position:absolute; inset:-70% -15%; z-index:-1; background:var(--bs-ink); border-radius:50%; transform:translateY(102%); transition:transform var(--bs-time) cubic-bezier(.19,1,.22,1)}
+.bs-ink span {transition:color .2s}
+.bs-line {padding:.5em 0}
+.bs-line::after {content:""; position:absolute; inset:auto 0 .2em; height:2px; background:currentColor; transform:scaleX(.2); transform-origin:right; transition:transform var(--bs-time) cubic-bezier(.19,1,.22,1)}
+.bs-ink:focus-visible::before {transform:translateY(0)}
+.bs-ink:focus-visible span {color:var(--bs-paper)}
+.bs-line:focus-visible::after {transform:scaleX(1); transform-origin:left}
+@media (hover:hover) {
+  .bs-ink:hover::before {transform:translateY(0)}
+  .bs-ink:hover span {color:var(--bs-paper)}
+  .bs-line:hover::after {transform:scaleX(1); transform-origin:left}
+}
+@media (prefers-reduced-motion:reduce) {
+  .bs-root *, .bs-root *::before, .bs-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="bs-page">
+<!-- HTML -->
+<main class="bs-root">
+<header class="bs-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Tinta y subrayado</h1>
+  <p>Un disco de tinta llena el botón y un subrayado sale por el extremo opuesto al de entrada.</p>
+</header>
+<div class="bs-demo">
+<div class="bs-sample"><a class="bs-ink" href="#bs-paper"><span>Explorar el papel</span></a><a class="bs-line" href="#bs-paper">Ficha del material ↗</a></div>
+<details id="bs-paper"><summary>Papel de algodón</summary><p>Superficie mate, textura suave y un blanco ligeramente cálido.</p></details>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.bs-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  all('.bs-sample a').forEach(link => link.addEventListener('click', () => { q('details').open = true; }));
+})();
+</script>
+</body>
+</html>

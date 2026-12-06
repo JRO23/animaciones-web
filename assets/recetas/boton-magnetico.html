@@ -1,0 +1,132 @@
+<!doctype html>
+<!--
+Botón magnético y cursor
+El botón atrae su etiqueta y un aro sigue al puntero con inercia.
+Uso: Dar énfasis al botón principal de una campaña.
+Fuente: https://github.com/codrops/MagneticButtons (MIT)
+Fuente: https://github.com/codrops/AnimatedCustomCursor (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Cambia el enlace de .mg-button, el radio de .mg-zone y los factores de atracción. Ajusta la paleta y el tiempo en .mg-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+MagneticButtons · Copyright (c) 2009 - 2020 [Codrops](https://tympanus.net/codrops)
+AnimatedCustomCursor · Copyright (c) 2009 - 2020 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botón magnético y cursor · Recetas de movimiento</title>
+<style>
+/* CSS */
+.mg-page {margin:0}
+.mg-root {
+  --mg-paper:#f2ebdf; --mg-ink:#352d25; --mg-accent:#e4bb7f; --mg-ms:800;
+  --mg-time:calc(var(--mg-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--mg-paper); color:var(--mg-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.mg-root *, .mg-root *::before, .mg-root *::after {box-sizing:border-box}
+.mg-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.mg-root img {display:block; max-width:100%; object-fit:cover; background:var(--mg-accent)}
+.mg-root a {color:inherit}
+.mg-root button {font:inherit; cursor:pointer}
+.mg-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.mg-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.mg-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.mg-head p {max-width:58ch; margin:.65rem 0}
+.mg-demo {max-width:78rem; margin:auto}
+.mg-action {border:1px solid currentColor; color:var(--mg-ink); background:var(--mg-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.mg-field {height:55svh; display:grid; place-items:center; position:relative; background:var(--mg-ink); color:var(--mg-paper); overflow:hidden}
+.mg-zone {padding:2rem}
+.mg-button {display:grid; place-items:center; border:1px solid; border-radius:50%; width:10rem; aspect-ratio:1; text-decoration:none}
+.mg-ring {position:absolute; top:0; left:0; pointer-events:none; border:1px solid var(--mg-accent); border-radius:50%; width:2rem; height:2rem; opacity:0}
+.mg-root details {padding:1rem 0}
+.mg-button span {display:block}
+@media (prefers-reduced-motion:reduce) {
+  .mg-root *, .mg-root *::before, .mg-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="mg-page">
+<!-- HTML -->
+<main class="mg-root">
+<header class="mg-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Botón magnético y cursor</h1>
+  <p>El botón atrae su etiqueta y un aro sigue al puntero con inercia.</p>
+</header>
+<div class="mg-demo">
+<div class="mg-field"><div class="mg-zone"><a class="mg-button" href="#mg-detail"><span>Ver la edición ↗</span></a></div><i class="mg-ring" aria-hidden="true"></i></div>
+<details id="mg-detail"><summary>Sobre la edición</summary><p>Una serie corta de paisajes impresos en papel de algodón.</p></details>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.mg-root');
+  const q = selector => root.querySelector(selector);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--mg-ms'));
+  const field = q('.mg-field');
+  const zone = q('.mg-zone');
+  const link = q('.mg-button');
+  const ring = q('.mg-ring');
+  link.addEventListener('click', () => { q('details').open = true; });
+  const fine = matchMedia('(hover:hover) and (pointer:fine)');
+  let frame = 0, active = false, inside = false;
+  let x = 0, y = 0, mx = 0, my = 0;
+  let cx = 0, cy = 0, bx = 0, by = 0;
+  function draw() {
+    const damping = Math.min(1, 100 / ms);
+    cx += (x - cx) * damping; cy += (y - cy) * damping;
+    bx += (mx - bx) * damping; by += (my - by) * damping;
+    link.style.transform = 'translate('+bx+'px,'+by+'px)';
+    link.firstElementChild.style.transform = 'translate('+bx*.38+'px,'+by*.38+'px)';
+    ring.style.transform = 'translate('+cx+'px,'+cy+'px) translate(-50%,-50%) scale('+(inside ? 1.55 : 1)+')';
+    frame = Math.abs(x-cx)+Math.abs(y-cy)+Math.abs(mx-bx)+Math.abs(my-by) > .1 ? requestAnimationFrame(draw) : 0;
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
+  field.addEventListener('pointermove', event => {
+    if (!fine.matches || motion.matches) return;
+    const area = field.getBoundingClientRect(), target = zone.getBoundingClientRect();
+    x = event.clientX-area.left; y = event.clientY-area.top;
+    if (!active) { cx = x; cy = y; }
+    active = true;
+    inside = zone.contains(event.target);
+    mx = inside ? (event.clientX-target.left-target.width/2)*.27 : 0;
+    my = inside ? (event.clientY-target.top-target.height/2)*.27 : 0;
+    ring.style.opacity = '1';
+    schedule();
+  });
+  function reset() {
+    active = inside = false;
+    mx = my = 0; ring.style.opacity = '0';
+    if (motion.matches) { bx = by = 0; }
+    schedule();
+  }
+  field.addEventListener('pointerleave', reset);
+  motion.addEventListener('change', reset);
+})();
+</script>
+</body>
+</html>

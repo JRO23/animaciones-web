@@ -1,0 +1,105 @@
+<!doctype html>
+<!--
+Reverso de una fotografía
+Una abertura circular revela la segunda foto; una lámina se levanta para descubrir la ficha.
+Uso: Mostrar un segundo acabado y los detalles de una pieza en una tienda.
+Fuente: https://github.com/codrops/DoubleImageHoverEffects (MIT)
+Fuente: https://github.com/codrops/LookbookHoverEffects (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Cambia los dos botones .dl-card y su contenido; ajusta el radio y la perspectiva en CSS. Ajusta la paleta y el tiempo en .dl-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+DoubleImageHoverEffects · Copyright (c) 2009 - 2026 [Codrops](https://tympanus.net/codrops)
+LookbookHoverEffects · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reverso de una fotografía · Recetas de movimiento</title>
+<style>
+/* CSS */
+.dl-page {margin:0}
+.dl-root {
+  --dl-paper:#f2ebdf; --dl-ink:#352d25; --dl-accent:#e4bb7f; --dl-ms:800;
+  --dl-time:calc(var(--dl-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--dl-paper); color:var(--dl-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.dl-root *, .dl-root *::before, .dl-root *::after {box-sizing:border-box}
+.dl-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.dl-root img {display:block; max-width:100%; object-fit:cover; background:var(--dl-accent)}
+.dl-root a {color:inherit}
+.dl-root button {font:inherit; cursor:pointer}
+.dl-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.dl-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.dl-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.dl-head p {max-width:58ch; margin:.65rem 0}
+.dl-demo {max-width:78rem; margin:auto}
+.dl-action {border:1px solid currentColor; color:var(--dl-ink); background:var(--dl-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.dl-demo {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1.3rem}
+.dl-card {position:relative; display:block; padding:0; border:0; text-align:left; aspect-ratio:1.2; overflow:hidden; background:var(--dl-accent); color:var(--dl-ink); perspective:800px}
+.dl-card img {position:absolute; inset:0; width:100%; height:100%}
+.dl-card span {position:absolute; bottom:0; left:0; padding:.5em 1em; background:var(--dl-paper)}
+.dl-card strong {display:block; padding:1em; font:italic 2rem Georgia,serif}
+.dl-card small {font:1rem system-ui,sans-serif}
+.dl-iris img:nth-child(2) {clip-path:circle(76% at 50% 50%); transition:clip-path var(--dl-time) cubic-bezier(.65,0,.35,1)}
+.dl-peel img {transform-origin:0 50%; transition:transform var(--dl-time) ease-in-out}
+.dl-iris.dl-open img:nth-child(2) {clip-path:circle(0 at 50% 50%)}
+.dl-peel.dl-open img {transform:rotateY(-100deg)}
+@media (prefers-reduced-motion:reduce) {
+  .dl-root *, .dl-root *::before, .dl-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="dl-page">
+<!-- HTML -->
+<main class="dl-root">
+<header class="dl-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Reverso de una fotografía</h1>
+  <p>Pasa el puntero o pulsa una foto para ver su reverso.</p>
+</header>
+<div class="dl-demo">
+<button class="dl-card dl-iris" type="button" aria-label="Alternar acabado del valle" aria-pressed="false"><img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"><span>Valle · Dos acabados</span></button>
+<button class="dl-card dl-peel" type="button" aria-label="Alternar ficha de Bosque" aria-pressed="false"><strong>Bosque<br><small>Papel mate · 30 × 40 cm</small></strong><img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="" decoding="async"><span>Bosque · Ficha técnica</span></button>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.dl-root');
+  const all = selector => [...root.querySelectorAll(selector)];
+  all('.dl-card').forEach(card => {
+    let pinned = false, hover = false;
+    function render() {
+      card.classList.toggle('dl-open', pinned || hover);
+      card.setAttribute('aria-pressed', String(pinned));
+    }
+    card.addEventListener('pointerenter', e => { hover = e.pointerType === 'mouse'; render(); });
+    card.addEventListener('pointerleave', () => { hover = false; render(); });
+    card.addEventListener('click', () => { pinned = !pinned; hover = false; render(); });
+  });
+})();
+</script>
+</body>
+</html>

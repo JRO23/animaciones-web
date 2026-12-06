@@ -1,0 +1,130 @@
+<!doctype html>
+<!--
+Cortina de píxeles
+Una ola diagonal de celdas tapa la vista antes de descubrir la siguiente.
+Uso: Cambiar entre dos colecciones conservando un gesto gráfico.
+Fuente: https://github.com/codrops/PixelTransition (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Cambia rows y columns juntos con las dimensiones CSS de la cortina; los destinos son los id de .px-view. Ajusta la paleta y el tiempo en .px-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+PixelTransition · Copyright (c) 2009 - 2023 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cortina de píxeles · Recetas de movimiento</title>
+<style>
+/* CSS */
+.px-page {margin:0}
+.px-root {
+  --px-paper:#e8edf0; --px-ink:#192735; --px-accent:#a4c8e2; --px-ms:800;
+  --px-time:calc(var(--px-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--px-paper); color:var(--px-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.px-root *, .px-root *::before, .px-root *::after {box-sizing:border-box}
+.px-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.px-root img {display:block; max-width:100%; object-fit:cover; background:var(--px-accent)}
+.px-root a {color:inherit}
+.px-root button {font:inherit; cursor:pointer}
+.px-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.px-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.px-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.px-head p {max-width:58ch; margin:.65rem 0}
+.px-demo {max-width:78rem; margin:auto}
+.px-action {border:1px solid currentColor; color:var(--px-ink); background:var(--px-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.px-demo {position:relative; isolation:isolate; overflow:hidden}
+.px-view {background:var(--px-ink); color:var(--px-paper); padding:clamp(1rem,3vw,2rem)}
+.px-view div {position:relative}
+.px-view img {width:100%; height:clamp(15rem,44svh,34rem); filter:brightness(.68)}
+.px-view h2 {position:absolute; bottom:4%; left:3%; margin:0; color:white; font:clamp(2.2rem,7vw,6rem)/1 Georgia,serif}
+.px-next {display:inline-block; padding:.8rem 0 .2rem; text-underline-offset:.25em}
+.px-cover {position:absolute; inset:-1px; z-index:2; pointer-events:none; overflow:hidden}
+.px-cover {display:grid; grid-template:repeat(8,1fr)/repeat(12,1fr)}
+.px-cover i {background:var(--px-accent); transform:scale(0); outline:1px solid var(--px-accent)}
+@media (prefers-reduced-motion:reduce) {
+  .px-root *, .px-root *::before, .px-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="px-page">
+<!-- HTML -->
+<main class="px-root">
+<header class="px-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Cortina de píxeles</h1>
+  <p>Una ola diagonal de celdas tapa la vista antes de descubrir la siguiente.</p>
+</header>
+<div class="px-demo">
+<article class="px-view" id="px-valle"><div><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="Valle entre montañas" decoding="async"><h2 tabindex="-1">Valle abierto</h2></div><a class="px-next" href="#px-bosque">Visitar el bosque →</a></article>
+<article class="px-view" id="px-bosque"><div><img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="Bosque de montaña" decoding="async"><h2 tabindex="-1">Bosque húmedo</h2></div><a class="px-next" href="#px-valle">← Volver al valle</a></article>
+<div class="px-cover" aria-hidden="true"></div>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.px-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--px-ms'));
+  const views = all('.px-view');
+  const cover = q('.px-cover');
+  function destination() { return views.find(view => '#' + view.id === location.hash) || views[0]; }
+  let current = destination();
+  let running = false;
+  function show(view) {
+    views.forEach(panel => { panel.hidden = panel !== view; });
+    current = view;
+  }
+  show(current);
+  async function navigate() {
+    if (running || destination() === current) return;
+    running = true;
+    const swap = () => show(destination());
+    if (motion.matches) swap();
+    else await transition(swap);
+    current.querySelector('h2').focus({preventScroll:true});
+    running = false;
+    if (destination() !== current) navigate();
+  }
+  addEventListener('hashchange', navigate);
+  const rows = 8, columns = 12;
+  const cells = Array.from({length:rows * columns}, () => cover.appendChild(document.createElement('i')));
+  async function wave(enter) {
+    const animations = cells.map((cell, i) => {
+      const diagonal = i % columns + Math.floor(i / columns);
+      return cell.animate([{transform:enter ? 'scale(0)' : 'scale(1)'}, {transform:enter ? 'scale(1)' : 'scale(0)'}],
+        {duration:ms * .36, delay:diagonal * ms * .026, easing:'ease-in-out', fill:'both'});
+    });
+    await Promise.all(animations.map(a => a.finished));
+    cells.forEach(cell => { cell.style.transform = enter ? 'scale(1)' : 'scale(0)'; });
+    animations.forEach(a => a.cancel());
+  }
+  async function transition(swap) { await wave(true); swap(); await wave(false); }
+})();
+</script>
+</body>
+</html>

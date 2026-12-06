@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+Menú marquesina
+La fila activa se convierte en una cinta tipográfica continua.
+Uso: Presentar categorías con nombres cortos en una tienda.
+Fuente: https://github.com/codrops/CSSMarqueeMenu (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Edita cada enlace y las dos copias idénticas de .mm-loop; el periodo depende de la variable de tiempo. Ajusta la paleta y el tiempo en .mm-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+CSSMarqueeMenu · Copyright (c) 2009 - 2020 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menú marquesina · Recetas de movimiento</title>
+<style>
+/* CSS */
+.mm-page {margin:0}
+.mm-root {
+  --mm-paper:#e7eee8; --mm-ink:#173529; --mm-accent:#a2cab4; --mm-ms:800;
+  --mm-time:calc(var(--mm-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--mm-paper); color:var(--mm-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.mm-root *, .mm-root *::before, .mm-root *::after {box-sizing:border-box}
+.mm-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.mm-root img {display:block; max-width:100%; object-fit:cover; background:var(--mm-accent)}
+.mm-root a {color:inherit}
+.mm-root button {font:inherit; cursor:pointer}
+.mm-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.mm-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.mm-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.mm-head p {max-width:58ch; margin:.65rem 0}
+.mm-demo {max-width:78rem; margin:auto}
+.mm-action {border:1px solid currentColor; color:var(--mm-ink); background:var(--mm-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.mm-row {position:relative; display:block; overflow:hidden; border-block-start:1px solid; padding:.15em; font:clamp(2.4rem,8vw,7rem)/1.12 Georgia,serif; text-decoration:none}
+.mm-tape {position:absolute; inset:0; display:flex; align-items:center; background:var(--mm-ink); color:var(--mm-paper); opacity:0; transition:opacity .18s}
+.mm-loop {display:flex; width:max-content; animation:mm-run calc(var(--mm-time)*9) linear infinite; animation-play-state:paused}
+.mm-loop b {flex:none; font-weight:normal; font-style:italic; white-space:nowrap}
+@keyframes mm-run {to {transform:translateX(-50%)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .mm-row:hover .mm-tape {opacity:1}
+ .mm-row:hover .mm-loop {animation-play-state:running}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .mm-row:focus-visible .mm-tape {opacity:1}
+ .mm-row:focus-visible .mm-loop {animation-play-state:running}
+}
+.mm-demo details {margin-top:1em}
+@media (prefers-reduced-motion:reduce) {
+  .mm-root *, .mm-root *::before, .mm-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="mm-page">
+<!-- HTML -->
+<main class="mm-root">
+<header class="mm-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Menú marquesina</h1>
+  <p>La fila activa se convierte en una cinta tipográfica continua.</p>
+</header>
+<div class="mm-demo">
+<nav aria-label="Colecciones"><a class="mm-row" href="#mm-0"><span>Montaña</span><span class="mm-tape" aria-hidden="true"><span class="mm-loop"><b>Montaña　↗　Montaña　↗　Montaña　↗　Montaña　↗　Montaña　↗　</b><b>Montaña　↗　Montaña　↗　Montaña　↗　Montaña　↗　Montaña　↗　</b></span></span></a>
+<a class="mm-row" href="#mm-1"><span>Costa</span><span class="mm-tape" aria-hidden="true"><span class="mm-loop"><b>Costa　↗　Costa　↗　Costa　↗　Costa　↗　Costa　↗　</b><b>Costa　↗　Costa　↗　Costa　↗　Costa　↗　Costa　↗　</b></span></span></a>
+<a class="mm-row" href="#mm-2"><span>Bosque</span><span class="mm-tape" aria-hidden="true"><span class="mm-loop"><b>Bosque　↗　Bosque　↗　Bosque　↗　Bosque　↗　Bosque　↗　</b><b>Bosque　↗　Bosque　↗　Bosque　↗　Bosque　↗　Bosque　↗　</b></span></span></a></nav>
+<details id="mm-0"><summary>Colección Montaña</summary><p>Cuadernos para largos recorridos.</p></details>
+<details id="mm-1"><summary>Colección Costa</summary><p>Estampas inspiradas en la luz del litoral.</p></details>
+<details id="mm-2"><summary>Colección Bosque</summary><p>Impresiones de paisajes arbolados.</p></details>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.mm-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  all('.mm-row').forEach(link => link.addEventListener('click', () => { q(link.hash).open = true; }));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+Capas en relevo
+Tres planos se superponen y la foto siguiente entra con un movimiento contrario al de su máscara.
+Uso: Abrir el detalle de una pieza en un lookbook.
+Fuente: https://github.com/codrops/LayersAnimation (MIT)
+Fuente: https://github.com/codrops/UnrevealEffects (MIT)
+Dependencias: Ninguna biblioteca externa.
+Adaptación: Cambia los colores de .cp-sheet y el sentido de translateX. Ajusta la paleta y el tiempo en .cp-root (tiempo en milisegundos).
+
+Avisos de los originales MIT
+LayersAnimation · Copyright (c) 2009 - 2022 [Codrops](https://tympanus.net/codrops)
+UnrevealEffects · Copyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capas en relevo · Recetas de movimiento</title>
+<style>
+/* CSS */
+.cp-page {margin:0}
+.cp-root {
+  --cp-paper:#e8edf0; --cp-ink:#192735; --cp-accent:#a4c8e2; --cp-ms:800;
+  --cp-time:calc(var(--cp-ms) * 1ms);
+  box-sizing:border-box; min-height:100svh; background:var(--cp-paper); color:var(--cp-ink);
+  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
+}
+.cp-root *, .cp-root *::before, .cp-root *::after {box-sizing:border-box}
+.cp-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.cp-root img {display:block; max-width:100%; object-fit:cover; background:var(--cp-accent)}
+.cp-root a {color:inherit}
+.cp-root button {font:inherit; cursor:pointer}
+.cp-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
+.cp-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
+.cp-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
+.cp-head p {max-width:58ch; margin:.65rem 0}
+.cp-demo {max-width:78rem; margin:auto}
+.cp-action {border:1px solid currentColor; color:var(--cp-ink); background:var(--cp-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
+.cp-demo {position:relative; isolation:isolate; overflow:hidden}
+.cp-view {background:var(--cp-ink); color:var(--cp-paper); padding:clamp(1rem,3vw,2rem)}
+.cp-view div {position:relative}
+.cp-view img {width:100%; height:clamp(15rem,44svh,34rem); filter:brightness(.68)}
+.cp-view h2 {position:absolute; bottom:4%; left:3%; margin:0; color:white; font:clamp(2.2rem,7vw,6rem)/1 Georgia,serif}
+.cp-next {display:inline-block; padding:.8rem 0 .2rem; text-underline-offset:.25em}
+.cp-cover {position:absolute; inset:-1px; z-index:2; pointer-events:none; overflow:hidden}
+.cp-sheet {position:absolute; inset:0; background:var(--cp-accent); transform:translateX(-102%)}
+.cp-sheet:nth-child(2) {background:var(--cp-ink)}
+.cp-sheet:nth-child(3) {background:var(--cp-paper)}
+.cp-view div {overflow:hidden}
+@media (prefers-reduced-motion:reduce) {
+  .cp-root *, .cp-root *::before, .cp-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="cp-page">
+<!-- HTML -->
+<main class="cp-root">
+<header class="cp-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Capas en relevo</h1>
+  <p>Tres planos se superponen y la foto siguiente entra con un movimiento contrario al de su máscara.</p>
+</header>
+<div class="cp-demo">
+<article class="cp-view" id="cp-valle"><div><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="Valle entre montañas" decoding="async"><h2 tabindex="-1">Valle abierto</h2></div><a class="cp-next" href="#cp-bosque">Visitar el bosque →</a></article>
+<article class="cp-view" id="cp-bosque"><div><img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="Bosque de montaña" decoding="async"><h2 tabindex="-1">Bosque húmedo</h2></div><a class="cp-next" href="#cp-valle">← Volver al valle</a></article>
+<div class="cp-cover" aria-hidden="true"><i class="cp-sheet"></i><i class="cp-sheet"></i><i class="cp-sheet"></i></div>
+</div>
+</main>
+
+<script>
+// JS
+(() => {
+  const root = document.querySelector('.cp-root');
+  const q = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--cp-ms'));
+  const views = all('.cp-view');
+  const cover = q('.cp-cover');
+  function destination() { return views.find(view => '#' + view.id === location.hash) || views[0]; }
+  let current = destination();
+  let running = false;
+  function show(view) {
+    views.forEach(panel => { panel.hidden = panel !== view; });
+    current = view;
+  }
+  show(current);
+  async function navigate() {
+    if (running || destination() === current) return;
+    running = true;
+    const swap = () => show(destination());
+    if (motion.matches) swap();
+    else await transition(swap);
+    current.querySelector('h2').focus({preventScroll:true});
+    running = false;
+    if (destination() !== current) navigate();
+  }
+  addEventListener('hashchange', navigate);
+  async function transition(swap) {
+    const sheets = all('.cp-sheet');
+    const easing = 'cubic-bezier(.65,0,.35,1)';
+    function sweep(from, to) {
+      return sheets.map((sheet, i) => sheet.animate([{transform:'translateX('+from+'%)'}, {transform:'translateX('+to+'%)'}],
+        {duration:ms * .85, delay:i * ms * .14, easing, fill:'both'}));
+    }
+    const enter = sweep(-102, 0);
+    await Promise.all(enter.map(a => a.finished));
+    swap();
+    const leave = sweep(0, 102);
+    enter.forEach(a => a.cancel());
+    current.querySelector('img').animate([{transform:'translateX(-24%) scale(1.18)'},{transform:'none'}],
+      {duration:ms * 1.25, easing:'cubic-bezier(.16,1,.3,1)'});
+    await Promise.all(leave.map(a => a.finished));
+    leave.forEach(a => a.cancel());
+  }
+})();
+</script>
+</body>
+</html>
