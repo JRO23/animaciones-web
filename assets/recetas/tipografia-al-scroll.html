@@ -46,7 +46,7 @@ SOFTWARE.
 .ta-cabecera :is(td,th) {padding:.25em 1em .25em 0}
 .ta-cabecera :focus-visible {outline:2px solid currentColor; outline-offset:3px}
 .ta-serie {background:linear-gradient(#1515ed,#5610e0 30%,#7323af 75%,#a11cc0 90%,#5320cb)}
-.ta-serie + .ta-serie {background:#0e0e0e; color:#ddc4a4; padding-bottom:55vh}
+.ta-serie + .ta-serie {background:#0e0e0e; color:#ddc4a4; padding-bottom:100vh}
 .ta-panel {box-sizing:border-box; min-height:100svh; padding:10svh 3vw; display:grid; align-content:center; gap:3vh; text-align:center}
 .ta-panel p {margin:0; font:500 .875rem/1.4 system-ui,sans-serif}
 .ta-panel h2 {width:100%; margin:0; font:400 clamp(2.25rem,11vw,12rem)/.98 Georgia,serif; letter-spacing:-.035em}
@@ -281,7 +281,11 @@ if (gsap && SplitText && ScrollTrigger) {
     return () => {
       cancelAnimationFrame(refresco);
       indice?.removeEventListener('toggle', solicitarRefresco);
-      if (lenis) { gsap.ticker.remove(tick); lenis.destroy(); }
+      if (lenis) {
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+        gsap.ticker.lagSmoothing(500, 33);
+      }
     };
   });
 }
