@@ -28,7 +28,10 @@ regenerarla con `node galeria/generar.mjs`. El generador lee las cabeceras de `a
 de `references/catalogo.md`, los efectos de `assets/caracteres/` y las transiciones de `assets/interlude/transitions/`.
 Genera las demos individuales en `galeria/demos/`. La etiqueta «Nuevo» dura 14 días desde la modificación del archivo.
 En línea: https://jro23.github.io/animaciones-web/ (repo público github.com/JRO23/animaciones-web). Tras regenerar,
-haz commit y push del repo de la skill (Pages publica la rama main tal cual, así que `galeria.html` debe ir regenerado en el commit). El repo es público:
+no hace falta subir nada a mano: `sincronizar.ps1` regenera la galería, revisa que no haya secretos, hace
+commit y push. Corre solo al final de cada turno de Claude Code (hook `Stop` en `~/.claude/settings.json`) y cada 30 min
+(tarea de Windows «Sincronizar skill animaciones-web»), así que también sube lo que editen Codex, Antigravity o el
+usuario. Registro en `sincronizar.log`. Si bloquea por un posible secreto, quítalo y vuelve a correrlo. El repo es público:
 nunca subas secretos ni código de repos sin licencia copiado tal cual (solo reescrito).
 
 **Transiciones entre páginas de un sitio HTML real:** usa `assets/interlude/` (port sin Astro de codrops/interlude,
