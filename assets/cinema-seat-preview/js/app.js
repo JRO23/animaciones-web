@@ -5,7 +5,7 @@ import { SEATS, ROWS, ROW_LETTERS, SEATS_PER_ROW, seatAt, isTaken, priceOf } fro
 import { houseDim } from './light.js';
 import { buildRoom } from './room.js';
 import { Seats } from './seats.js';
-import { Film } from './film.js';
+import { Film, VIDEO_URL, POSTER_URL } from './film.js';
 import { Rig } from './rig.js';
 import { Effects } from './effects.js';
 import { CueTrack } from './cues.js';
@@ -71,8 +71,8 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const sheetLayout = window.matchMedia('(max-width: 900px), (max-height: 720px)');
 const MAX_TICKETS = 8;
 
-const seatName = (seat) => `Row ${ROW_LETTERS[seat.row]} · Seat ${seat.number}`;
-const euros = (value) => `€${value.toFixed(2)}`;
+const seatName = (seat) => `Fila ${ROW_LETTERS[seat.row]} · Butaca ${seat.number}`;
+const euros = (value) => `${value.toFixed(2).replace('.', ',')} €`;
 
 async function start() {
   // three.js and the demo's code have loaded.
@@ -88,8 +88,9 @@ async function start() {
   scene.background = new THREE.Color(0x000000);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 120);
 
+  dom.video.src = VIDEO_URL;
   const film = new Film(dom.video);
-  await film.loadPoster('assets/charge-poster.jpg');
+  await film.loadPoster(POSTER_URL);
   progress(60);
   const { room, showFilm } = buildRoom({ poster: film.poster, video: film.texture });
   const seats = new Seats();
@@ -136,14 +137,14 @@ async function start() {
 
   function updateSeatUI() {
     const seat = rig.seat;
-    dom.status.textContent = seat ? seatName(seat) : 'Pick a seat to see its view';
+    dom.status.textContent = seat ? seatName(seat) : 'Elige una butaca para ver la pantalla';
     dom.stand.hidden = !seat;
     dom.add.hidden = !seat;
     if (seat) {
       const inTickets = tickets.has(seat.index);
       dom.add.innerHTML = inTickets
-        ? '✓ <span class="dock__add-long">In your tickets</span><span class="dock__add-short">Added</span>'
-        : `Add<span class="dock__add-price"> · ${euros(priceOf(seat))}</span>`;
+        ? '✓ <span class="dock__add-long">En tus entradas</span><span class="dock__add-short">Añadida</span>'
+        : `Añadir<span class="dock__add-price"> · ${euros(priceOf(seat))}</span>`;
       dom.add.setAttribute('aria-pressed', inTickets);
     }
     map.setCurrent(seat);
@@ -159,10 +160,10 @@ async function start() {
         const item = document.createElement('li');
         item.className = `ticket${booked ? ' is-booked' : ''}`;
         item.innerHTML = `
-          <button class="ticket__go" type="button" aria-label="Go to ${seatName(seat)}">
+          <button class="ticket__go" type="button" aria-label="Ir a ${seatName(seat)}">
             <span class="ticket__row">${ROW_LETTERS[seat.row]}</span><span class="ticket__seat">${seat.number}</span>
           </button>
-          <button class="ticket__remove" type="button" aria-label="Remove ${seatName(seat)}">×</button>`;
+          <button class="ticket__remove" type="button" aria-label="Quitar ${seatName(seat)}">×</button>`;
         item.querySelector('.ticket__go').addEventListener('click', () => go(seat));
         item.querySelector('.ticket__remove').addEventListener('click', () => toggleTicket(seat));
         return item;
@@ -170,15 +171,15 @@ async function start() {
     );
     dom.ticketsEmpty.hidden = tickets.size > 0;
     const total = [...tickets].reduce((sum, index) => sum + priceOf(SEATS[index]), 0);
-    dom.total.textContent = tickets.size ? `${tickets.size} seat${tickets.size > 1 ? 's' : ''} · ${euros(total)}` : '';
+    dom.total.textContent = tickets.size ? `${tickets.size} butaca${tickets.size > 1 ? 's' : ''} · ${euros(total)}` : '';
     dom.book.disabled = tickets.size === 0 || booked;
-    dom.book.textContent = booked ? 'Booked ✓' : 'Book';
+    dom.book.textContent = booked ? 'Reserva hecha ✓' : 'Reservar';
     updateSeatUI();
   }
 
   function toggleTicket(seat) {
     if (tickets.has(seat.index)) tickets.delete(seat.index);
-    else if (tickets.size >= MAX_TICKETS) return toast(`Up to ${MAX_TICKETS} seats per booking`);
+    else if (tickets.size >= MAX_TICKETS) return toast(`Máximo de ${MAX_TICKETS} butacas por reserva`);
     else tickets.add(seat.index);
     booked = false;
     updateTickets();
@@ -241,7 +242,7 @@ async function start() {
     dom.theater.classList.toggle('is-over-seat', free);
     dom.label.classList.toggle('is-visible', !!seat);
     if (seat) {
-      dom.labelText.textContent = free ? seatName(seat) : `${seatName(seat)} · Taken`;
+      dom.labelText.textContent = free ? seatName(seat) : `${seatName(seat)} · Ocupada`;
       dom.label.classList.toggle('is-taken', !free);
     }
   }
@@ -258,7 +259,7 @@ async function start() {
     onPreview: (seat) => {
       if (seat) {
         preview.show(seat);
-        dom.previewCaption.textContent = `${seatName(seat)}${isTaken(seat) ? ' · Taken' : ` · ${euros(priceOf(seat))}`}`;
+        dom.previewCaption.textContent = `${seatName(seat)}${isTaken(seat) ? ' · Ocupada' : ` · ${euros(priceOf(seat))}`}`;
       } else {
         preview.hide();
       }
@@ -356,24 +357,24 @@ async function start() {
     const key = (k) => `<kbd>${k}</kbd>`;
     let items;
     if (!finePointer.matches) {
-      items = ['Tap a seat to fly there', gyro.enabled ? 'Drag or tilt to look around' : 'Drag to look around'];
+      items = ['Toca una butaca para volar hasta ella', gyro.enabled ? 'Arrastra o inclina el móvil para mirar alrededor' : 'Arrastra para mirar alrededor'];
     } else if (rig.seat) {
       items = [
-        `${key('←')}${key('→')} Next seat`,
-        `${key('↑')}${key('↓')} Row`,
-        `${key('A')} Add to tickets`,
-        `${key('Esc')} Back up`,
-        `${key('Drag')} Look around`,
-        `${key('Space')} ${film.playing ? 'Pause' : 'Play'}`,
-        ...(dom.stop.hidden ? [] : [`${key('S')} Stop`]),
+        `${key('←')}${key('→')} Cambiar de butaca`,
+        `${key('↑')}${key('↓')} Cambiar de fila`,
+        `${key('A')} Añadir a entradas`,
+        `${key('Esc')} Volver a la vista general`,
+        `${key('Arrastra')} Mirar alrededor`,
+        `${key('Espacio')} ${film.playing ? 'Pausar' : 'Reproducir'}`,
+        ...(dom.stop.hidden ? [] : [`${key('S')} Detener`]),
       ];
     } else {
       items = [
-        `${key('Click')} A seat to fly there`,
-        `${key('←')}${key('→')}${key('↑')}${key('↓')} Jump into a seat`,
-        `${key('Drag')} Look around`,
-        `${key('Space')} ${film.playing ? 'Pause' : 'Play'}`,
-        ...(dom.stop.hidden ? [] : [`${key('S')} Stop`]),
+        `${key('Clic')} Volar a la butaca`,
+        `${key('←')}${key('→')}${key('↑')}${key('↓')} Ir a una butaca`,
+        `${key('Arrastra')} Mirar alrededor`,
+        `${key('Espacio')} ${film.playing ? 'Pausar' : 'Reproducir'}`,
+        ...(dom.stop.hidden ? [] : [`${key('S')} Detener`]),
       ];
     }
     dom.keys.innerHTML = items.map((item) => `<span class="keys__item">${item}</span>`).join('');
@@ -388,7 +389,7 @@ async function start() {
     if (!tickets.size) return;
     booked = true;
     const list = [...tickets].map((i) => SEATS[i].label).join(', ');
-    toast(`Booked ${list} for Charge. Enjoy the film.`);
+    toast(`Tu reserva para Charge: ${list}. ¡Disfruta de la película!`);
     updateTickets();
   });
 
@@ -399,20 +400,20 @@ async function start() {
   setFx(!reducedMotion);
   dom.fx.addEventListener('click', () => {
     setFx(!effects.enabled);
-    toast(effects.enabled ? '4D effects on' : '4D effects off');
+    toast(effects.enabled ? 'Efectos 4D activados' : 'Efectos 4D desactivados');
   });
 
   dom.sound.addEventListener('click', () => {
     audio.setMuted(!audio.muted);
     dom.sound.setAttribute('aria-pressed', audio.muted);
-    dom.sound.setAttribute('aria-label', audio.muted ? 'Turn the sound on' : 'Turn the sound off');
+    dom.sound.setAttribute('aria-label', audio.muted ? 'Activar el sonido' : 'Silenciar el sonido');
   });
 
   if (canTilt()) {
     dom.tilt.hidden = false;
     dom.tilt.addEventListener('click', async () => {
       if (gyro.enabled) gyro.disable();
-      else if (!(await gyro.enable())) return toast('Tilt needs access to motion');
+      else if (!(await gyro.enable())) return toast('Para mirar al inclinar el móvil, permite el acceso al sensor de movimiento');
       dom.tilt.setAttribute('aria-pressed', gyro.enabled);
       updateKeys();
     });
@@ -431,7 +432,7 @@ async function start() {
 
   const setPlaying = (playing) => {
     dom.play.classList.toggle('is-playing', playing);
-    dom.play.setAttribute('aria-label', playing ? 'Pause the film' : 'Play the film');
+    dom.play.setAttribute('aria-label', playing ? 'Pausar la película' : 'Reproducir la película');
     updateKeys();
   };
 

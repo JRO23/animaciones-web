@@ -235,7 +235,7 @@ function exitTexture() {
   ctx.font = '600 58px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('EXIT', 128, 52);
+  ctx.fillText('SALIDA', 128, 52);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   return map;

@@ -1,6 +1,9 @@
 import * as THREE from 'three/webgpu';
 import { filmColors, filmAverage, CELLS_X, CELLS_Y } from './light.js';
 
+export const VIDEO_URL = 'https://cdn.jsdelivr.net/gh/codrops/CinemaSeatPreview@main/assets/charge.mp4';
+export const POSTER_URL = 'https://cdn.jsdelivr.net/gh/codrops/CinemaSeatPreview@main/assets/charge-poster.jpg';
+
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const luminance = (v) => 0.2126 * v.x + 0.7152 * v.y + 0.0722 * v.z;
 
@@ -31,6 +34,7 @@ export class Film {
 
   async loadPoster(url) {
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     image.src = url;
     await image.decode();
     this.posterImage = image;

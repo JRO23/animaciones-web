@@ -1,11 +1,11 @@
 <!doctype html>
 <!--
 Vista desde la butaca
-La cámara baja desde el plano general hasta la altura de los ojos de quien ocupa la butaca elegida.
+Elige una butaca en el cine 3D y vuela hasta ella. La película ilumina la sala con cada escena, los efectos 4D siguen la acción y puedes reservar tus entradas.
 Uso: Previsualizar localidades al reservar un auditorio o una sala.
 Fuente: https://github.com/codrops/CinemaSeatPreview (MIT)
-Dependencias: Three.js 0.170.0.
-Adaptación: Edita las filas y columnas del plano HTML y su correspondencia en seatPosition(); la altura de la cámara define la línea de visión. Ajusta la paleta y el tiempo en .bc-root (tiempo en milisegundos).
+Dependencias: Three.js r186 (WebGPU + TSL), GSAP 3.15.0
+Adaptación: En js/layout.js cambia ROW_LETTERS y BLOCKS para distribuir las butacas, y PRICE y PRICE_BEST para ajustar los precios. En js/film.js sustituye VIDEO_URL y POSTER_URL para cambiar la película y su cartel. En js/cues.js ajusta SPANS y EVENTS a los tiempos del vídeo en segundos. Sirve la receta por HTTP con soporte para solicitudes de rango, por ejemplo con npx serve . desde la raíz del proyecto.
 
 Avisos de los originales MIT
 CinemaSeatPreview · Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
@@ -28,144 +28,130 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vista desde la butaca · Recetas de movimiento</title>
-<style>
-/* CSS */
-.bc-page {margin:0}
-.bc-root {
-  --bc-paper:#181e29; --bc-ink:#f1eee6; --bc-accent:#a9c7e0; --bc-ms:800;
-  --bc-time:calc(var(--bc-ms) * 1ms);
-  box-sizing:border-box; min-height:100svh; background:var(--bc-paper); color:var(--bc-ink);
-  font:1rem/1.5 system-ui,sans-serif; padding:clamp(1rem,4vw,4rem); overflow:clip;
-}
-.bc-root *, .bc-root *::before, .bc-root *::after {box-sizing:border-box}
-.bc-root :focus-visible {outline:3px solid currentColor; outline-offset:4px}
-.bc-root img {display:block; max-width:100%; object-fit:cover; background:var(--bc-accent)}
-.bc-root a {color:inherit}
-.bc-root button {font:inherit; cursor:pointer}
-.bc-head {max-width:78rem; margin:0 auto 2rem; padding-bottom:1rem; border-bottom:1px solid currentColor}
-.bc-head a {font:.82rem/1.4 ui-monospace,monospace; text-underline-offset:.25em}
-.bc-head h1 {font:500 clamp(2.5rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.055em; margin:.65em 0 .2em}
-.bc-head p {max-width:58ch; margin:.65rem 0}
-.bc-demo {max-width:78rem; margin:auto}
-.bc-action {border:1px solid currentColor; color:var(--bc-ink); background:var(--bc-accent); border-radius:2em; padding:.6em 1.25em; min-height:44px}
-.bc-room {height:clamp(12rem,42svh,32rem); position:relative; display:grid; place-items:center; background:linear-gradient(170deg,#253041,#12141b)}
-.bc-room span {padding:2em 3em; color:#172236; background:var(--bc-accent); clip-path:polygon(0 4%,100% 0,97% 100%,2% 95%)}
-.bc-room canvas {position:absolute; inset:0; width:100%; height:100%}
-.bc-demo fieldset {border:1px solid; margin:1.2rem 0; padding:.75rem}
-.bc-map {display:grid; max-width:23rem; margin:auto; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.35rem}
-.bc-map button {min-height:44px; color:var(--bc-paper); background:var(--bc-accent); border:2px solid transparent; border-radius:.75em .75em .2em .2em}
-.bc-map button[aria-pressed=true] {border-color:white; color:white; background:#754138}
-.bc-action {color:var(--bc-paper)}
-.bc-root output {display:inline-block; padding:.4em}
-@media (prefers-reduced-motion:reduce) {
-  .bc-root *, .bc-root *::before, .bc-root *::after {animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important}
-}
-</style>
-</head>
-<body class="bc-page">
-<!-- HTML -->
-<main class="bc-root">
-<header class="bc-head">
-  <a href="index.html">← Todas las recetas</a>
-  <h1>Vista desde la butaca</h1>
-  <p>La cámara baja desde el plano general hasta la altura de los ojos de quien ocupa la butaca elegida.</p>
-</header>
-<div class="bc-demo">
-<div class="bc-room" role="img" aria-label="Vista de la sala hacia la pantalla"><span>Pantalla</span></div>
-<fieldset><legend>Elige una butaca</legend><div class="bc-map"><button type="button" data-row="0" data-column="0" aria-pressed="false">A1</button> <button type="button" data-row="0" data-column="1" aria-pressed="false">A2</button> <button type="button" data-row="0" data-column="2" aria-pressed="false">A3</button> <button type="button" data-row="0" data-column="3" aria-pressed="false">A4</button> <button type="button" data-row="0" data-column="4" aria-pressed="false">A5</button>
-<button type="button" data-row="1" data-column="0" aria-pressed="false">B1</button> <button type="button" data-row="1" data-column="1" aria-pressed="false">B2</button> <button type="button" data-row="1" data-column="2" aria-pressed="false">B3</button> <button type="button" data-row="1" data-column="3" aria-pressed="false">B4</button> <button type="button" data-row="1" data-column="4" aria-pressed="false">B5</button>
-<button type="button" data-row="2" data-column="0" aria-pressed="false">C1</button> <button type="button" data-row="2" data-column="1" aria-pressed="false">C2</button> <button type="button" data-row="2" data-column="2" aria-pressed="false">C3</button> <button type="button" data-row="2" data-column="3" aria-pressed="false">C4</button> <button type="button" data-row="2" data-column="4" aria-pressed="false">C5</button></div></fieldset>
-<button class="bc-action" type="button">Vista general</button> <output aria-live="polite">Vista general de la sala</output>
-</div>
-</main>
+<html lang="es" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vista desde la butaca | Codrops</title>
+    <meta name="description" content="Elige una butaca en el cine 3D y vuela hasta ella. La película ilumina la sala con cada escena, los efectos 4D siguen la acción y puedes reservar tus entradas." />
+    <meta name="keywords" content="cine, vista desde la butaca, plano de butacas, cine 4D, three.js, webgpu, tsl, 3d" />
+    <meta name="author" content="Codrops" />
+    <link rel="icon" type="image/svg+xml" href="https://tympanus.net/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="https://tympanus.net/favicon/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" type="text/css" href="../cinema-seat-preview/css/base.css" />
+    <script>document.documentElement.className = 'js';</script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.webgpu.js",
+          "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.webgpu.js",
+          "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.tsl.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body class="loading">
+    <div class="loader" role="progressbar" aria-label="Cargando el cine">
+      <div class="loader__battery"><span class="loader__level"></span></div>
+      <span class="loader__percent">2%</span>
+    </div>
+    <div class="theater" role="img" aria-label="Cine en 3D. Elige una butaca en la sala o en el plano para volar hasta ella y ver la pantalla desde allí."></div>
+    <header class="frame">
+      <h1 class="frame__title">Vista desde la butaca</h1>
+      <nav class="frame__links">
+        <a href="https://tympanus.net/codrops/hub/">Todas las demos</a>
+        <a href="https://github.com/codrops/CinemaSeatPreview">GitHub</a>
+      </nav>
+      <nav class="frame__tags">
+        <a href="https://tympanus.net/codrops/hub/tag/3d/">#3d</a>
+        <a href="https://tympanus.net/codrops/hub/tag/three-js/">#three.js</a>
+        <a href="https://tympanus.net/codrops/hub/tag/webgpu/">#webgpu</a>
+        <a href="https://tympanus.net/codrops/hub/tag/tsl/">#tsl</a>
+      </nav>
+    </header>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module">
-// JS
-const root = document.querySelector('.bc-root');
-const q = selector => root.querySelector(selector);
-const all = selector => [...root.querySelectorAll(selector)];
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const ms = parseFloat(getComputedStyle(root).getPropertyValue('--bc-ms'));
-const room = q('.bc-room'), seats = all('.bc-map button');
-let selected = null, moveCamera;
-function select(button) {
-  selected = button;
-  seats.forEach(seat => seat.setAttribute('aria-pressed', String(seat === selected)));
-  q('output').textContent = selected ? 'Vista desde la butaca '+selected.textContent : 'Vista general de la sala';
-  room.setAttribute('aria-label', q('output').textContent);
-  moveCamera?.();
-}
-seats.forEach(seat => seat.addEventListener('click', () => select(seat)));
-q('.bc-action').addEventListener('click', () => select(null));
-async function start() {
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', {antialias:true});
-  if (!context) return;
-  let THREE;
-  try { THREE = await import('three'); } catch { return; }
-  const renderer = new THREE.WebGLRenderer({canvas, context, antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  room.append(canvas);
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#171c27');
-  const camera = new THREE.PerspectiveCamera(53, 1, .1, 90);
-  scene.add(new THREE.HemisphereLight(0xffe4c7, 0x685c64, 2));
-  const key = new THREE.DirectionalLight(0xffffff, 2);
-  key.position.set(2,7,-4); scene.add(key);
-  function box(size, color, x, y, z) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({color}));
-    mesh.position.set(x,y,z); scene.add(mesh); return mesh;
-  }
-  const screen = box([10,4.2,.18],0xd2e2ff,0,3.2,-5);
-  screen.material.emissive.setHex(0x697eac);
-  function seatPosition(button) {
-    const row = Number(button.dataset.row), col = Number(button.dataset.column);
-    return new THREE.Vector3((col-2)*1.2, row*.36, row*2+.5);
-  }
-  const backs = seats.map(seat => {
-    const {x,y,z} = seatPosition(seat);
-    box([1,.28,.8],0x995f46,x,y+.38,z);
-    return box([1,.85,.18],0x985449,x,y+.73,z+.4);
-  });
-  for (let i=0;i<3;i++) box([9,.36,.01+2],0x4a4650,0,i*.36-.18,i*2+.5);
-  const overview = new THREE.Vector3(4.2,5.4,10.8);
-  const screenCenter = new THREE.Vector3(0,2.3,-5);
-  let frame = 0;
-  camera.position.copy(overview);
-  function render() { camera.lookAt(screenCenter); renderer.render(scene,camera); }
-  moveCamera = () => {
-    cancelAnimationFrame(frame);
-    const from = camera.position.clone();
-    const to = selected ? seatPosition(selected).add(new THREE.Vector3(0,1.42,0)) : overview;
-    const started = performance.now();
-    backs.forEach((mesh,i) => mesh.material.color.setHex(seats[i] === selected ? 0xf5c16d : 0x985449));
-    function travel(now) {
-      const t = motion.matches || document.hidden ? 1 : Math.min(1, (now-started)/(ms*1.65));
-      const eased = t*t*(3-2*t);
-      camera.position.lerpVectors(from,to,eased);
-      camera.position.y += Math.sin(eased*Math.PI)*1.1;
-      render();
-      if (t<1) frame = requestAnimationFrame(travel);
-    }
-    frame = requestAnimationFrame(travel);
-  };
-  new ResizeObserver(() => {
-    renderer.setSize(room.clientWidth,room.clientHeight,false);
-    camera.aspect = room.clientWidth / room.clientHeight;
-    camera.updateProjectionMatrix(); render();
-  }).observe(room);
-  moveCamera();
-}
-const observer = new IntersectionObserver(([entry]) => {
-  if (entry.isIntersecting) { observer.disconnect(); start(); }
-});
-observer.observe(room);
-</script>
-</body>
+    <aside class="panel" aria-label="Butacas">
+      <div class="panel__card panel__head">
+        <div>
+          <h2 class="panel__title">Elige tus butacas</h2>
+          <p class="panel__meta">Charge · Hoy 20:30 · Sala 1</p>
+        </div>
+        <button class="panel__close" type="button" aria-label="Cerrar el plano de butacas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="preview">
+        <div class="preview__window"></div>
+        <p class="preview__empty">Señala una butaca para ver la pantalla desde ella</p>
+        <p class="preview__caption" aria-live="polite"></p>
+      </div>
+      <div class="panel__card panel__map">
+        <div class="map"></div>
+        <ul class="legend">
+          <li class="legend__item legend__item--free">Libre</li>
+          <li class="legend__item legend__item--taken">Ocupada</li>
+          <li class="legend__item legend__item--yours">Tuya</li>
+          <li class="legend__item legend__item--best">Mejor vista</li>
+        </ul>
+      </div>
+      <div class="panel__card tickets">
+        <h3 class="tickets__title">Tus entradas</h3>
+        <ul class="tickets__list"></ul>
+        <p class="tickets__empty">Siéntate en una butaca y añádela a tus entradas.</p>
+        <div class="tickets__footer">
+          <span class="tickets__total"></span>
+          <button class="tickets__book" type="button" disabled>Reservar</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="seat-label" aria-hidden="true"><span class="seat-label__pill"></span></div>
+
+    <div class="dock">
+      <button class="dock__play" type="button" aria-label="Reproducir la película">
+        <svg class="dock__icon dock__icon--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+        <svg class="dock__icon dock__icon--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+      </button>
+      <button class="dock__round dock__stop" type="button" aria-label="Detener la película y encender las luces" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" /></svg>
+      </button>
+      <div class="dock__film">
+        <span class="dock__title">Charge</span>
+        <span class="dock__meta">Blender Studio · 2022</span>
+      </div>
+      <span class="dock__divider" aria-hidden="true"></span>
+      <span class="dock__status" aria-live="polite">Elige una butaca para ver la pantalla</span>
+      <button class="dock__button dock__add" type="button" hidden>Añadir</button>
+      <button class="dock__button dock__stand" type="button" aria-label="Levantarse" hidden>
+        <svg class="dock__stand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5V6M6.5 11.5L12 6l5.5 5.5" /></svg>
+        <span class="dock__stand-label">Levantarse</span>
+      </button>
+      <span class="dock__divider" aria-hidden="true"></span>
+      <button class="dock__fx" type="button" aria-pressed="true" title="Efectos 4D de niebla, humo, chispas, destellos y movimiento de la butaca">
+        <span class="dock__fx-label">4D</span><span class="dock__fx-dot" aria-hidden="true"></span>
+      </button>
+      <button class="dock__round dock__sound" type="button" aria-pressed="false" aria-label="Silenciar el sonido">
+        <svg class="dock__glyph dock__glyph--on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="stroke" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /></svg>
+        <svg class="dock__glyph dock__glyph--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="stroke" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+      </button>
+      <button class="dock__round dock__tilt" type="button" aria-pressed="false" aria-label="Inclina el móvil para mirar alrededor" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="stroke" x="7.5" y="3.5" width="9" height="17" rx="2" /><path class="stroke" d="M3 9.5a9 9 0 000 5M21 9.5a9 9 0 010 5" /></svg>
+      </button>
+      <button class="dock__round dock__seats" type="button" aria-label="Plano de butacas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3v3H4zM10.5 7h3v3h-3zM17 7h3v3h-3zM4 14h3v3H4zM10.5 14h3v3h-3zM17 14h3v3h-3z" /></svg>
+      </button>
+    </div>
+    <p class="keys" aria-label="Controles"></p>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+    <p class="no-3d__message">Esta demo necesita un navegador con WebGPU o WebGL 2.</p>
+    <div class="fade" aria-hidden="true"></div>
+    <video class="film" crossorigin="anonymous" preload="none" playsinline></video>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="module" src="../cinema-seat-preview/js/app.js"></script>
+  </body>
 </html>

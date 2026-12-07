@@ -97,7 +97,7 @@ Los módulos dividen palabras y caracteres una sola vez. Si cambia el ancho, lla
 |---|---|---|---|---|
 | Retícula en profundidad | [reticula-en-profundidad.html](../assets/recetas/reticula-en-profundidad.html) | Abrir un archivo fotográfico con una secuencia espacial. | 7,2 KiB · GSAP 3.13 + ScrollTrigger | [Scroll3DGrid](https://github.com/codrops/Scroll3DGrid), [Staggered3DGridAnimations](https://github.com/codrops/Staggered3DGridAnimations), [RotatingOnScrollAnimations](https://github.com/codrops/RotatingOnScrollAnimations) |
 | Carrusel en anillo | [carrusel-en-anillo.html](../assets/recetas/carrusel-en-anillo.html) | Explorar una pequeña colección de piezas desde una portada. | 7,7 KiB · Nativo | [3DCarousel](https://github.com/codrops/3DCarousel) |
-| Vista desde la butaca | [butaca-en-primera-persona.html](../assets/recetas/butaca-en-primera-persona.html) | Previsualizar localidades al reservar un auditorio o una sala. | 9,6 KiB · Three.js 0.170.0 | [CinemaSeatPreview](https://github.com/codrops/CinemaSeatPreview) |
+| Vista desde la butaca | [butaca-en-primera-persona.html](../assets/recetas/butaca-en-primera-persona.html) | Previsualizar localidades al reservar un auditorio o una sala. | 126,4 KiB · Three.js r186 WebGPU | [CinemaSeatPreview](https://github.com/codrops/CinemaSeatPreview) |
 | Volumen orgánico | [volumen-organico.html](../assets/recetas/volumen-organico.html) | Dar movimiento a la portada de un estudio de diseño o materiales. | 8,0 KiB · Three.js 0.170.0 | [WebGLBlobs](https://github.com/codrops/WebGLBlobs) |
 
 Los tres proyectos Astro tienen una guía propia con sus rutas, licencias y ejemplos de integración. [Plantillas Astro](plantillas-astro.md)
