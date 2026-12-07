@@ -1,0 +1,409 @@
+<!doctype html>
+<!--
+Cuadrícula al scroll
+Doce variantes transforman las fotos al recorrer la cuadrícula, desde una foto que se encoge hacia una esquina hasta un globo en perspectiva.
+Uso: Comparar revelados y elegir cómo recorrer un archivo fotográfico.
+Fuente: https://github.com/codrops/ScrollAnimationsGrid (MIT)
+Dependencias: GSAP 3.13 + ScrollTrigger + Lenis 1.3.30 · WebGL para las tres superficies curvas.
+Adaptación: Cambia las fotos y su columna (--col). El selector sigue el orden de los doce demos originales.
+
+Aviso del original MIT
+MIT License
+
+Copyright (c) 2009 - 2026 [Codrops](https://tympanus.net/codrops)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuadrícula al scroll · Recetas de movimiento</title>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<style>
+/* CSS */
+.cs-page {margin:0}
+.cs-root {--cs-papel:#191f20; --cs-tinta:#faf5df; --cs-acento:#dde6ab;
+  background:var(--cs-papel); color:var(--cs-tinta); font:1rem/1.5 system-ui,sans-serif; overflow:clip; padding:clamp(1rem,4vw,4rem)}
+.cs-root * {box-sizing:border-box}
+.cs-root a {color:inherit; text-underline-offset:.25em}
+.cs-root :focus-visible {outline:3px solid currentColor; outline-offset:3px}
+.cs-head,.cs-grid,.cs-opciones {max-width:78rem; margin:auto}
+.cs-head {padding-bottom:1.5rem; border-bottom:1px solid currentColor}
+.cs-head a {font:.84rem ui-monospace,monospace}
+.cs-head h1 {font:500 clamp(2.6rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.05em; margin:.6em 0 .2em}
+.cs-head p {max-width:60ch}
+.cs-opciones {position:sticky; top:0; z-index:2; padding:.6rem 0; background:var(--cs-papel)}
+.cs-opciones select {font:inherit; max-width:100%; min-height:44px; padding:.4em; background:var(--cs-acento); color:#18261c; border:1px solid; border-radius:.3rem}
+.cs-grid {position:relative; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); row-gap:clamp(.55rem,2vh,1.5rem); margin-bottom:65svh}
+.cs-celda {position:relative; grid-column:var(--col) / span 2; aspect-ratio:4/5; min-width:0}
+.cs-foto,.cs-foto img {width:100%; height:100%}
+.cs-foto img {display:block; object-fit:cover; background:#42514c}
+.cs-grid[data-circulos] .cs-celda {aspect-ratio:1}
+.cs-lienzo {position:fixed; inset:0; width:100%; height:100%; pointer-events:none}
+.cs-grid[data-superficie] .cs-foto {visibility:hidden}
+</style>
+</head>
+<body class="cs-page">
+<!-- HTML -->
+<main class="cs-root">
+<header class="cs-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Cuadrícula al scroll</h1>
+  <p>Doce variantes transforman las fotos al recorrer la cuadrícula, desde una foto que se encoge hacia una esquina hasta un globo en perspectiva.</p>
+</header>
+<div class="cs-opciones" hidden>
+  <label>Variante <select>
+    <option value="1">Esquina menguante</option>
+    <option value="2">Círculo suspendido</option>
+    <option value="3">Deriva lateral</option>
+    <option value="4">Círculos a distintas alturas</option>
+    <option value="5">Estiramiento y fundido</option>
+    <option value="6">Pliegue oblicuo</option>
+    <option value="7">Báscula en perspectiva</option>
+    <option value="8">Órbita lateral</option>
+    <option value="9">Llegada desde el fondo</option>
+    <option value="10">Túnel</option>
+    <option value="11">Suelo curvo</option>
+    <option value="12">Globo</option>
+  </select></label>
+  <span role="status"></span>
+</div>
+<div class="cs-grid">
+  <div class="cs-celda" style="grid-row:1;--col:1"><div class="cs-foto"><img src="https://picsum.photos/id/1015/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:2;--col:5"><div class="cs-foto"><img src="https://picsum.photos/id/1016/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:3;--col:3"><div class="cs-foto"><img src="https://picsum.photos/id/1018/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:4;--col:6"><div class="cs-foto"><img src="https://picsum.photos/id/1036/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:5;--col:2"><div class="cs-foto"><img src="https://picsum.photos/id/1043/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:6;--col:4"><div class="cs-foto"><img src="https://picsum.photos/id/1022/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:7;--col:1"><div class="cs-foto"><img src="https://picsum.photos/id/1039/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:8;--col:6"><div class="cs-foto"><img src="https://picsum.photos/id/1019/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:9;--col:3"><div class="cs-foto"><img src="https://picsum.photos/id/1040/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:10;--col:5"><div class="cs-foto"><img src="https://picsum.photos/id/1050/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:11;--col:2"><div class="cs-foto"><img src="https://picsum.photos/id/1067/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:12;--col:4"><div class="cs-foto"><img src="https://picsum.photos/id/1074/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:13;--col:6"><div class="cs-foto"><img src="https://picsum.photos/id/1011/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:14;--col:1"><div class="cs-foto"><img src="https://picsum.photos/id/1012/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+  <div class="cs-celda" style="grid-row:15;--col:3"><div class="cs-foto"><img src="https://picsum.photos/id/1013/480/600" width="480" height="600" alt="" decoding="async"></div></div>
+</div>
+<canvas class="cs-lienzo" aria-hidden="true" hidden></canvas>
+</main>
+<script type="module">
+// JS
+let cargaEscena;
+const {gsap, ScrollTrigger, Lenis} = window;
+const root = document.querySelector('.cs-root');
+const grid = root.querySelector('.cs-grid');
+const opciones = root.querySelector('.cs-opciones');
+const selector = opciones.querySelector('select');
+
+if (gsap && ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const lenis = Lenis && new Lenis({autoRaf:false});
+    const tick = t => lenis.raf(t * 1000);
+    if (lenis) {
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
+    // Al cambiar de variante, recupera el estado inicial de todas las fotos.
+    let contexto;
+    function cambiar() {
+      contexto?.revert();
+      contexto = gsap.context(() => animar(Number(selector.value)), root);
+      ScrollTrigger.refresh();
+    }
+    opciones.hidden = false;
+    selector.addEventListener('change', cambiar);
+    cambiar();
+    return () => {
+      selector.removeEventListener('change', cambiar);
+      contexto.revert();
+      opciones.hidden = true;
+      gsap.ticker.remove(tick);
+      lenis?.destroy();
+    };
+  });
+  Promise.allSettled([document.fonts.ready, ...Array.from(grid.querySelectorAll('img'), img => img.decode())])
+    .then(() => ScrollTrigger.refresh());
+}
+
+function animar(variante) {
+  const celdas = Array.from(grid.children);
+  if (variante >= 10) return mostrarSuperficie(variante, celdas);
+
+  grid.toggleAttribute('data-circulos', variante === 2 || variante === 4);
+  // Las fotos comparten un punto de fuga a la altura de los ojos.
+  if (variante === 7 || variante === 9) {
+    gsap.set(grid, {perspective:1000, transformStyle:'preserve-3d'});
+    gsap.set(celdas, {transformStyle:'preserve-3d'});
+    const centrar = () => {
+      grid.style.perspectiveOrigin = `50% ${innerHeight / 2 - grid.getBoundingClientRect().top}px`;
+    };
+    ScrollTrigger.create({start:0, end:'max', onUpdate:centrar, onRefresh:centrar});
+  }
+
+  celdas.forEach((celda, i) => {
+    const foto = celda.firstElementChild;
+    const img = foto.firstElementChild;
+    const lado = i % 2 === 0 ? -1 : 1;
+    const deriva = lado * (38 + (i * 17) % 60);
+    // La celda fija mide el recorrido aunque se mueva la foto.
+    const tramo = (start, end) => ({trigger:celda, start, end, scrub:true});
+    const salir = tramo('top top', 'bottom top');
+    const entrar = tramo('top bottom', 'top top');
+    const cruzar = tramo('top bottom', 'bottom top');
+    const esquina = lado < 0 ? 'left bottom' : 'right bottom';
+    switch (variante) {
+      case 1:
+        gsap.to(img, {transformOrigin:esquina, scale:0, ease:'none', scrollTrigger:salir});
+        break;
+      case 2:
+        gsap.to(foto, {transformOrigin:'50% 200%', scale:.5, ease:'none', scrollTrigger:tramo('top 40%', 'top top')});
+        gsap.to(img, {clipPath:'circle(50% at 50% 50%)', startAt:{clipPath:'circle(72% at 50% 50%)'},
+          ease:'none', scrollTrigger:tramo('top 40%', 'top top')});
+        break;
+      case 3:
+        gsap.to(foto, {xPercent:deriva, ease:'none', scrollTrigger:entrar});
+        gsap.to(img, {transformOrigin:esquina, scale:0, ease:'none', scrollTrigger:salir});
+        break;
+      case 4:
+        gsap.to(foto, {yPercent:deriva, ease:'none', scrollTrigger:entrar});
+        gsap.fromTo(img, {clipPath:'circle(72%)'}, {clipPath:'circle(50%)', ease:'none', scrollTrigger:tramo('top 80%', 'top top')});
+        break;
+      case 5:
+        gsap.to(img, {scaleX:.5, scaleY:3, transformOrigin:'center bottom', ease:'none', scrollTrigger:tramo('top 30%', 'bottom top')});
+        gsap.to(foto, {opacity:0, ease:'none', scrollTrigger:salir});
+        break;
+      case 6:
+        gsap.to(img, {scaleX:0, scaleY:2.5, skewY:lado * 5, transformOrigin:'left bottom', ease:'back.in(2)', scrollTrigger:tramo('top 70%', 'bottom top')});
+        break;
+      case 7:
+        gsap.fromTo(foto, {rotationX:70, scale:.7}, {rotationX:-70, scale:1, ease:'none', scrollTrigger:cruzar});
+        break;
+      case 8:
+        gsap.fromTo(img, {rotation:-30, transformOrigin:'300% 50%'}, {rotation:30, ease:'none', scrollTrigger:cruzar});
+        gsap.to(foto, {yPercent:deriva * 2, ease:'none', scrollTrigger:entrar});
+        break;
+      case 9:
+        gsap.fromTo(foto, {z:-6000 - i % 4 * 900, opacity:0}, {z:0, opacity:1, ease:'power1.out',
+          scrollTrigger:tramo('center bottom+=100%', 'center center')});
+        break;
+    }
+  });
+  return () => {
+    grid.removeAttribute('data-circulos');
+    grid.style.removeProperty('perspective-origin');
+  };
+}
+
+// Las tres últimas variantes curvan la superficie de cada foto, incluidos sus bordes.
+// La cuadrícula HTML permanece visible durante la carga y si falta aceleración gráfica.
+function mostrarSuperficie(variante, celdas) {
+  const canvas = root.querySelector('canvas');
+  const aviso = root.querySelector('[role="status"]');
+  let vigente = true;
+  prepararEscena().then(escena => {
+    if (!vigente) return;
+    const gl = escena.gl;
+    let medidas;
+    const dibujar = () => {
+      if (gl.isContextLost() || !medidas) return;
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const {ancho, alto, anchoGrid, inicio, fin, fotos} = medidas;
+      const scroll = window.scrollY;
+      // Recorta el lienzo al tramo de la página ocupado por la cuadrícula.
+      const desde = Math.max(0, inicio - scroll);
+      const hasta = Math.min(alto, fin - scroll);
+      if (hasta <= desde) return;
+      const ratio = canvas.height / alto;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, Math.floor((alto - hasta) * ratio), canvas.width, Math.ceil((hasta - desde) * ratio));
+      gl.uniform2f(escena.u.pantalla, ancho, alto);
+      gl.uniform1f(escena.u.anchoGrid, anchoGrid);
+      gl.uniform1i(escena.u.modo, variante);
+      fotos.forEach(({x, y, w, h}, i) => {
+        const centroY = y - scroll - alto / 2;
+        if (centroY < -alto / 2 - h || centroY > alto * (variante === 10 ? 7 : 2) + h) return;
+        gl.uniform4f(escena.u.foto, x - ancho / 2, centroY, w, h);
+        gl.bindTexture(gl.TEXTURE_2D, escena.texturas[i]);
+        gl.drawElements(gl.TRIANGLES, escena.indices, gl.UNSIGNED_SHORT, 0);
+      });
+      gl.disable(gl.SCISSOR_TEST);
+    };
+    const medir = () => {
+      const {width:ancho, height:alto} = canvas.getBoundingClientRect();
+      const rect = grid.getBoundingClientRect();
+      const ratio = Math.min(devicePixelRatio, 2);
+      canvas.width = Math.round(ancho * ratio);
+      canvas.height = Math.round(alto * ratio);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      medidas = {ancho, alto, anchoGrid:rect.width, inicio:rect.top + scrollY, fin:rect.bottom + scrollY,
+        fotos:celdas.map(celda => {
+          const r = celda.getBoundingClientRect();
+          return {x:r.left + r.width / 2, y:r.top + r.height / 2 + scrollY, w:r.width, h:r.height};
+        })};
+      dibujar();
+    };
+    canvas.hidden = false;
+    medir();
+    grid.setAttribute('data-superficie', '');
+    // El disparador se crea después de cargar las texturas y se retira al salir.
+    disparador = ScrollTrigger.create({start:0, end:'max', onUpdate:dibujar, onRefresh:medir});
+  }).catch(() => {
+    if (vigente) aviso.textContent = 'Vista estática. Esta superficie necesita WebGL y sus fotografías.';
+  });
+  let disparador;
+  return () => {
+    vigente = false;
+    disparador?.kill();
+    canvas.hidden = true;
+    grid.removeAttribute('data-superficie');
+    aviso.textContent = '';
+  };
+}
+
+function prepararEscena() {
+  // Comparte una malla y sus texturas al alternar entre túnel, suelo y globo.
+  return cargaEscena ??= crearEscena();
+}
+
+async function crearEscena() {
+  const canvas = root.querySelector('canvas');
+  const gl = canvas.getContext('webgl', {alpha:true, antialias:true, premultipliedAlpha:false});
+  if (!gl) throw Error('WebGL no disponible');
+  canvas.addEventListener('webglcontextlost', evento => {
+    evento.preventDefault();
+    grid.removeAttribute('data-superficie');
+    canvas.hidden = true;
+    if (Number(selector.value) >= 10 && !opciones.hidden) root.querySelector('[role="status"]').textContent = 'Vista estática mientras se recupera WebGL.';
+  }, {once:true});
+  canvas.addEventListener('webglcontextrestored', () => {
+    cargaEscena = null;
+    selector.dispatchEvent(new Event('change'));
+  }, {once:true});
+  const imagenes = await Promise.all(Array.from(grid.querySelectorAll('img'), async original => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = original.currentSrc || original.src;
+    await img.decode();
+    return img;
+  }));
+
+  const programa = gl.createProgram();
+  function compilar(tipo, codigo) {
+    const shader = gl.createShader(tipo);
+    gl.shaderSource(shader, codigo);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(programa, shader);
+    gl.deleteShader(shader);
+  }
+  compilar(gl.VERTEX_SHADER, `
+    attribute vec2 uv;
+    uniform vec2 pantalla;
+    uniform vec4 foto;
+    uniform float anchoGrid;
+    uniform int modo;
+    varying vec2 tex;
+    varying float luz, alfa;
+    void main() {
+      tex = uv;
+      vec2 p = foto.xy + (uv - .5) * foto.zw;
+      float h = pantalla.y, bajo = max(0., p.y);
+      float camara = h * 1.35;
+      vec3 punto = vec3(p, 0.);
+      luz = 1.; alfa = 1.;
+      if (modo == 10) {
+        // La banda se enrolla en las paredes del túnel y se abre por su boca.
+        float radio = anchoGrid / 2.79, angulo = p.x / radio;
+        float fondo = foto.y - .3*h + (.5 - uv.y)*foto.w;
+        float mezcla = smoothstep(0., .3*h, foto.y);
+        float boca = max(0., camara * (1. - radio / (.55*h)));
+        punto = mix(punto, vec3(sin(angulo)*radio, cos(angulo)*radio, boca-fondo), mezcla);
+        luz -= .7 * smoothstep(0., 6.7*h, fondo)*mezcla;
+        alfa -= smoothstep(3.7*h, 6.7*h, fondo);
+      } else if (modo == 11) {
+        // Un cuarto de cilindro une la pared con el suelo que se acerca al lector.
+        float radio = .25*h, angulo = min(bajo/radio, 1.570796);
+        punto.y = min(0., p.y) + radio*sin(angulo);
+        punto.z = radio*(1.-cos(angulo)) + max(0., bajo-1.570796*radio);
+        luz = mix(.35, 1., cos(angulo));
+        alfa -= smoothstep(.65*camara, .8*camara, punto.z);
+      } else {
+        // Dos curvaturas hacen que las fotos aparezcan por el horizonte del globo.
+        float radio = .6*h, angulo = bajo/radio;
+        float curva = max(.000001, smoothstep(0., .35*h, foto.y)/(.6*anchoGrid));
+        float lateral = p.x*curva;
+        punto = vec3(sin(lateral)/curva, min(0., p.y)+radio*sin(angulo),
+          -radio*(1.-cos(angulo))-(1.-cos(lateral))/curva);
+        luz = mix(.15, 1., pow(max(0., cos(angulo)*cos(lateral)), 1.5));
+        alfa = 1. - smoothstep(1.5, 1.65, angulo);
+      }
+      float w = camara - punto.z;
+      gl_Position = vec4(2.*punto.x*camara/pantalla.x, -2.*punto.y*camara/h, w-2., w);
+    }`);
+  compilar(gl.FRAGMENT_SHADER, `
+    precision mediump float;
+    uniform sampler2D imagen;
+    varying vec2 tex;
+    varying float luz, alfa;
+    void main() {
+      if (alfa < .01) discard;
+      gl_FragColor = vec4(texture2D(imagen,tex).rgb*luz, alfa);
+    }`);
+  gl.linkProgram(programa);
+  if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(programa));
+  gl.useProgram(programa);
+  gl.enable(gl.DEPTH_TEST);
+  const vertices = [], indices = [], pasos = 16;
+  for (let y = 0; y <= pasos; y++) {
+    for (let x = 0; x <= pasos; x++) {
+      vertices.push(x / pasos, y / pasos);
+      if (x === pasos || y === pasos) continue;
+      const a = y * (pasos + 1) + x, b = a + pasos + 1;
+      indices.push(a, a+1, b, a+1, b+1, b);
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+  const uv = gl.getAttribLocation(programa, 'uv');
+  gl.enableVertexAttribArray(uv);
+  gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+  const texturas = imagenes.map(img => {
+    const textura = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, textura);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return textura;
+  });
+  const u = Object.fromEntries(['pantalla','foto','anchoGrid','modo'].map(nombre =>
+    [nombre, gl.getUniformLocation(programa, nombre)]));
+  return {gl, u, texturas, indices:indices.length};
+}
+</script>
+</body>
+</html>
