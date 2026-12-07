@@ -46,7 +46,7 @@ Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y a
 .ia-boton[aria-pressed="true"] .ia-relleno {fill:currentColor; fill-opacity:.22}
 .ia-brillos {position:absolute; inset:0}
 .ia-pista-carrito {position:relative; color:var(--ia-carrito-reposo)}
-.ia-boton[aria-pressed="true"] .ia-pista-carrito {color:var(--ia-carrito-activo)}
+.ia-boton[aria-pressed="true"]:not(.ia-carrito-en-salida) .ia-pista-carrito {color:var(--ia-carrito-activo)}
 @media (prefers-reduced-motion:reduce) {
   .ia-brillos {display:none}
   .ia-figura {transform:none!important}
@@ -160,8 +160,8 @@ Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y a
           duration:400, easing:'ease.inout',
           onUpdate(avance) {
             figura.style.transform = `translateX(${350 * recorrido(avance)}%)`;
-            figura.style.opacity = visibilidad(avance);
-            figura.style.color = avance < .5 ? gris : '';
+            figura.style.opacity = avance === 1 ? '' : visibilidad(avance);
+            if (avance >= .5) boton.classList.remove('ia-carrito-en-salida');
           }
         }));
         break;
@@ -181,9 +181,12 @@ Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y a
     boton.addEventListener('click', () => {
       const activar = boton.getAttribute('aria-pressed') !== 'true';
       boton.setAttribute('aria-pressed', String(activar));
-      if (boton.dataset.ia === 'carrito' && !activar) {
-        secuencias.get(boton)?.stop(1);
-        return;
+      if (boton.dataset.ia === 'carrito') {
+        boton.classList.toggle('ia-carrito-en-salida', activar && !movimientoReducido.matches && !!window.mojs);
+        if (!activar) {
+          secuencias.get(boton)?.stop(1);
+          return;
+        }
       }
       if (movimientoReducido.matches || !window.mojs) return;
       if (!secuencias.has(boton)) secuencias.set(boton, crearEfecto(boton));
