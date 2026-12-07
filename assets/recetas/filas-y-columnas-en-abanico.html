@@ -1,11 +1,11 @@
 <!doctype html>
 <!--
 Filas y columnas en abanico
-Las filas entran desde lados alternos o las columnas exteriores se abren alrededor del eje central.
+18 variantes de Codrops para recorrer una serie de fotos, desde el paralaje por columnas hasta los pliegues de papel en 3D.
 Uso: Presentar una serie de paisajes en un reportaje fotográfico.
 Fuente: https://github.com/codrops/OnScrollColumnsRows (MIT)
-Dependencias: GSAP 3.13 + ScrollTrigger + Lenis 1.3.30.
-Adaptación: Agrupa las fotos de tres en tres en .fc-fila. Ajusta el ángulo y la distancia de entrada en el bloque JS.
+Dependencias: GSAP 3.13 + ScrollTrigger + Lenis 1.3.30; Three.js 0.186.1 en las variantes 11–18.
+Adaptación: elige una variante en el selector. Cambia las fotos de Picsum y ajusta las variables de su clase .fc-demo-N.
 
 Aviso del original MIT
 MIT License
@@ -38,135 +38,1433 @@ SOFTWARE.
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.webgpu.min.js",
+  "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.tsl.min.js",
+  "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.core.min.js"
+}}
+</script>
 <style>
 /* CSS */
-.fc-page {margin:0}
-.fc-root {--fc-papel:#f4efe3; --fc-tinta:#25372e; --fc-acento:#c4d9a3;
-  background:var(--fc-papel); color:var(--fc-tinta); font:1rem/1.5 system-ui,sans-serif; overflow:clip; padding:clamp(1rem,4vw,4rem)}
+:root {font-size:18px}
+.fc-page {margin:0; background:#f4efe3; color:#25372e; font:1rem/1.5 system-ui,sans-serif}
+.fc-root {display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; overflow-x:clip;
+	--fc-grid-item-translate: 0px;
+	--fc-grid-item-ratio: 0.75;
+	--fc-grid-item-radius: 7px;
+	--fc-grid-gap: 4vw;
+	--fc-grid-columns: 3;
+	--fc-grid-width: 100%;
+	--fc-grid-max-width: 1200px;
+}
 .fc-root * {box-sizing:border-box}
 .fc-root a {color:inherit; text-underline-offset:.25em}
 .fc-root :focus-visible {outline:3px solid currentColor; outline-offset:3px}
-.fc-head,.fc-grid,.fc-opciones {max-width:78rem; margin:auto}
-.fc-head {padding-bottom:1.5rem; border-bottom:1px solid currentColor}
+.fc-head,.fc-opciones {width:min(calc(100% - 2rem),1200px)}
+.fc-head {padding:1rem 0; border-bottom:1px solid currentColor}
 .fc-head a {font:.84rem ui-monospace,monospace}
 .fc-head h1 {font:500 clamp(2.6rem,7vw,6rem)/1 Georgia,serif; letter-spacing:-.05em; margin:.6em 0 .2em}
-.fc-head p {max-width:60ch}
-.fc-opciones {position:sticky; top:0; z-index:2; padding:.6rem 0; background:var(--fc-papel)}
-.fc-opciones select {font:inherit; max-width:100%; min-height:44px; padding:.4em; background:var(--fc-acento); color:#18261c; border:1px solid; border-radius:.3rem}
-.fc-grid {display:grid; gap:clamp(.5rem,2vw,1.5rem); padding:2rem 0 16svh}
-.fc-fila {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:inherit}
-.fc-marco {overflow:hidden}
-.fc-marco img {display:block; width:100%; height:clamp(11rem,32vw,26rem); object-fit:cover; background:#aab5a1}
+.fc-opciones {position:sticky; top:0; z-index:3; padding:.6rem 0; background:#f4efe3}
+.fc-opciones select {font:inherit; max-width:100%; min-height:44px; padding:.4em; background:#c4d9a3; color:#18261c; border:1px solid; border-radius:.3rem}
+.fc-aviso {font-size:.85rem}
+.fc-pie {margin:20vh 0 50vh}
+
+html.lenis,
+html.lenis body {
+	height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+	overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+	overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+	pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+	transition-property: overflow;
+	transition-duration: 1ms;
+	transition-behavior: allow-discrete;
+}
+
+/* Medidas de cada composición, tomadas de base.css de Codrops. */
+.fc-demo-1 {
+	--fc-grid-item-translate: 30px;
+	--fc-grid-gap: 2vw;
+}
+
+.fc-demo-2 {
+	--fc-grid-item-ratio: 1;
+	--fc-grid-item-radius: 20px;
+	--fc-grid-gap: 1vw;
+}
+
+.fc-demo-3 {
+	--fc-grid-item-radius: 10px;
+	--fc-grid-gap: 10px;
+	--fc-grid-columns: 4;
+}
+
+.fc-demo-4 {
+	--fc-grid-item-ratio: 0.7;
+	--fc-grid-item-radius: 0;
+	--fc-grid-gap: 1.5vw;
+	--fc-grid-columns: 7;
+}
+
+.fc-demo-5 {
+	--fc-grid-item-ratio: 0.7;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 10px;
+	--fc-grid-columns: 4;
+	--fc-grid-max-width: 900px;
+}
+
+.fc-demo-6 {
+	--fc-grid-item-ratio: 0.7;
+	--fc-grid-item-radius: 6px;
+	--fc-grid-gap: 2vw;
+	--fc-grid-columns: 6;
+	--fc-grid-max-width: 1100px;
+}
+
+.fc-demo-7 {
+	--fc-grid-item-ratio: 0.75;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 2vw;
+	--fc-grid-columns: 5;
+	--fc-grid-width: 140%;
+	--fc-grid-max-width: none;
+}
+
+.fc-demo-8 {
+	--fc-grid-item-ratio: 0.75;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 2vw;
+	--fc-grid-columns: 4;
+}
+
+.fc-demo-10 {
+	--fc-grid-item-ratio: 0.6;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 2vw;
+}
+
+.fc-demo-11 {
+	--fc-grid-item-ratio: 0.75;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 1vw;
+	--fc-grid-columns: 6;
+	--fc-grid-max-width: 1200px;
+}
+
+.fc-demo-12 {
+	--fc-grid-item-ratio: 1.3;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 0px;
+	--fc-grid-columns: 5;
+	--fc-grid-max-width: none;
+}
+
+.fc-demo-13 {
+	--fc-grid-item-ratio: 0.66;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 4.5vw;
+	--fc-grid-columns: 5;
+	--fc-grid-max-width: 1100px;
+}
+
+.fc-demo-14 {
+	--fc-grid-item-ratio: 0.75;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 0px;
+	--fc-grid-columns: 5;
+	--fc-grid-max-width: none;
+}
+
+.fc-demo-15 {
+	--fc-grid-item-ratio: 0.8;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 1.5vw;
+	--fc-grid-columns: 4;
+	--fc-grid-max-width: 1000px;
+}
+
+.fc-demo-16 {
+	--fc-grid-item-ratio: 0.75;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 0.8vw;
+	--fc-grid-columns: 8;
+	--fc-grid-max-width: 1100px;
+}
+
+.fc-demo-17 {
+	--fc-grid-item-ratio: 0.75;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 1vw;
+	--fc-grid-columns: 6;
+	--fc-grid-max-width: 1200px;
+}
+
+.fc-demo-18 {
+	--fc-grid-item-ratio: 0.7;
+	--fc-grid-item-radius: 0px;
+	--fc-grid-gap: 1vw;
+	--fc-grid-columns: 6;
+	--fc-grid-max-width: 900px;
+}
+
+.fc-columns {
+
+	width: calc(var(--fc-grid-width) - 2rem);
+	max-width: var(--fc-grid-max-width);
+	position: relative;
+
+	padding: 10rem 0 20vh;
+	display: grid;
+	place-items: center;
+    grid-template-columns: repeat(var(--fc-grid-columns),1fr);
+    gap: var(--fc-grid-gap);
+}
+
+.fc-column {
+	width: 100%;
+	position: relative;
+	display: grid;
+	gap: var(--fc-grid-gap);
+	grid-template-columns: 100%;
+	will-change: transform;
+}
+
+.fc-column__item {
+	margin: 0;
+	position: relative;
+	z-index: 1;
+}
+
+.fc-column__item-imgwrap {
+	width: 100%;
+	aspect-ratio: var(--fc-grid-item-ratio);
+	height: auto;
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--fc-grid-item-radius);
+}
+
+.fc-column__item-img {
+	position: absolute;
+	top: calc(-1 * var(--fc-grid-item-translate));
+	left: calc(-1 * var(--fc-grid-item-translate));
+	height: calc(100% + var(--fc-grid-item-translate) * 2);
+	width: calc(100% + var(--fc-grid-item-translate) * 2);
+	object-fit: cover;
+	object-position: 50% 20%;
+	backface-visibility: hidden;
+}
+.fc-column__item-imgwrap {background:#aab5a1}
+.fc-demo-12 .fc-columns,.fc-demo-14 .fc-columns {width:100%}
+@media (min-width:53em) {
+  .fc-columns {width:var(--fc-grid-width)}
+}
+.fc-canvas {position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1}
+.fc-con-gpu .fc-column__item-imgwrap {visibility:hidden}
 </style>
 </head>
 <body class="fc-page">
 <!-- HTML -->
-<main class="fc-root">
+<main class="fc-root fc-demo-1">
 <header class="fc-head">
   <a href="index.html">← Todas las recetas</a>
   <h1>Filas y columnas en abanico</h1>
-  <p>Las filas entran desde lados alternos o las columnas exteriores se abren alrededor del eje central.</p>
 </header>
 <div class="fc-opciones" hidden>
-  <label>Variante <select>
-    <option value="1">Filas alternas</option>
-    <option value="2">Columnas en abanico</option>
-  </select></label>
+  <label for="fc-variante">Variante</label>
+  <select id="fc-variante">
+    <option value="1">01 · Columnas con paralaje interior</option>
+    <option value="2">02 · Abanico lateral con centro ascendente</option>
+    <option value="3">03 · Giro con pivote lejano</option>
+    <option value="4">04 · Abanico 3D con cambio de tono</option>
+    <option value="5">05 · Filas alternas en fundido</option>
+    <option value="6">06 · Filas inclinadas con rebote</option>
+    <option value="7">07 · Deriva lateral con estiramiento</option>
+    <option value="8">08 · Fotos que se despliegan en perspectiva</option>
+    <option value="9">09 · Marcos que se alejan con zoom interior</option>
+    <option value="10">10 · Entrada lateral desenfocada</option>
+    <option value="11">11 · Filas que se enrollan en tubo</option>
+    <option value="12">12 · Acordeón de filas</option>
+    <option value="13">13 · Columnas que ondean como banderas</option>
+    <option value="14">14 · Biombo de columnas</option>
+    <option value="15">15 · Suelo que se curva en pared</option>
+    <option value="16">16 · Suelo sinuoso</option>
+    <option value="17">17 · Tela con ondas cruzadas</option>
+    <option value="18">18 · Tiras de papel oscilantes</option>
+  </select>
+  <span class="fc-aviso" role="status"></span>
 </div>
-<div class="fc-grid">
-  <div class="fc-fila">
-    <div class="fc-marco"><img src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async"></div>
+<div class="fc-columns">
+  <div class="fc-column">
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1074/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1040/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1018/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1040/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1013/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1022/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1013/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
   </div>
-  <div class="fc-fila">
-    <div class="fc-marco"><img src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1043/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1022/800/600" width="800" height="600" alt="" decoding="async"></div>
+  <div class="fc-column">
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1036/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1050/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1050/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1039/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1015/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1039/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
   </div>
-  <div class="fc-fila">
-    <div class="fc-marco"><img src="https://picsum.photos/id/1039/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1019/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1040/800/600" width="800" height="600" alt="" decoding="async"></div>
-  </div>
-  <div class="fc-fila">
-    <div class="fc-marco"><img src="https://picsum.photos/id/1050/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1067/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1074/800/600" width="800" height="600" alt="" decoding="async"></div>
-  </div>
-  <div class="fc-fila">
-    <div class="fc-marco"><img src="https://picsum.photos/id/1011/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1012/800/600" width="800" height="600" alt="" decoding="async"></div>
-    <div class="fc-marco"><img src="https://picsum.photos/id/1013/800/600" width="800" height="600" alt="" decoding="async"></div>
+  <div class="fc-column">
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1067/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1019/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1016/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1019/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1012/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1019/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
+    <figure class="fc-column__item"><div class="fc-column__item-imgwrap"><img class="fc-column__item-img" crossorigin="anonymous" src="https://picsum.photos/id/1012/800/600" width="800" height="600" alt="" decoding="async"></div></figure>
   </div>
 </div>
+<footer class="fc-pie">Animaciones de <a href="https://github.com/codrops/OnScrollColumnsRows">Codrops</a>.</footer>
 </main>
 <script type="module">
 // JS
-const {gsap, ScrollTrigger, Lenis} = window;
+const { gsap, ScrollTrigger, Lenis } = window;
 const root = document.querySelector('.fc-root');
-const grid = root.querySelector('.fc-grid');
-const opciones = root.querySelector('.fc-opciones');
-const selector = opciones.querySelector('select');
+const grid = root.querySelector('.fc-columns');
+const selector = root.querySelector('#fc-variante');
+const aviso = root.querySelector('.fc-aviso');
+const fotos = [1015, 1016, 1018, 1036, 1043, 1022, 1039, 1019, 1040, 1050, 1067, 1074, 1011, 1012, 1013];
+const animaciones = [
+  paralaje, abanicoLateral, pivoteLejano, abanico3D, filasEnFundido,
+  filasConRebote, derivaLateral, despliegue, zoomInterior, entradaDesenfocada,
+  tubo, acordeon, banderas, biombo, sueloCurvo, sueloSinuoso, tela, tirasDePapel
+];
 
-if (gsap && ScrollTrigger) {
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const lenis = Lenis && new Lenis({autoRaf:false});
-    const tick = t => lenis.raf(t * 1000);
+// Las columnas tienen el mismo número de fotos. El índice vertical identifica cada fila.
+function getGrid(elements) {
+  const rows = new Map();
+  for (const element of elements) {
+    const rect = element.getBoundingClientRect();
+    const center = Math.round(rect.top + rect.height / 2);
+    if (!rows.has(center)) rows.set(center, []);
+    rows.get(center).push(element);
+  }
+  return {
+    rows(type) {
+      return [...rows.entries()].sort(([a], [b]) => a - b)
+        .filter((_, i) => i % 2 === (type === 'even' ? 0 : 1))
+        .map(([, row]) => row);
+    }
+  };
+}
+
+// Columnas con paralaje interior. Original: index.html y js/index.js.
+function paralaje({ grid, columns, mergedItems }) {
+  columns.forEach((column, pos) => {
+    gsap.to(column, {
+      ease: 'none',
+      yPercent: -1*pos*10,
+      scrollTrigger: {
+        trigger: grid,
+        start: 'clamp(top bottom)',
+        end: 'clamp(bottom top)',
+        scrub: true
+      }
+    })
+  });
+
+  mergedItems.forEach(item => {
+    gsap
+    .fromTo(item.image, {
+      y: 30
+    }, {
+      ease: 'none',
+      scrollTrigger: {
+        trigger: item.element,
+        start: 'clamp(top bottom)',
+        end: 'clamp(bottom top)',
+        scrub: true
+      },
+      y: -30
+    });
+  });
+}
+
+// Abanico lateral con centro ascendente. Original: index2.html y js/index2.js.
+function abanicoLateral({ grid, columns, mergedItems }) {
+  gsap.to(columns[1], {
+    ease: 'none',
+    scrollTrigger: {
+      trigger: grid,
+      start: 'clamp(top bottom)',
+      end: 'clamp(bottom top)',
+      scrub: true
+    },
+    yPercent: -20
+  });
+
+  mergedItems.forEach(item => {
+    if ( item.column === 1 ) return;
+
+    gsap.to(item.wrapper, {
+      ease: 'none',
+      startAt: {transformOrigin: item.column === 0 ? '0% 100%' : '100% 100%'},
+      scrollTrigger: {
+        trigger: item.element,
+        start: 'clamp(top bottom)',
+        end: 'clamp(bottom top)',
+        scrub: true
+      },
+      rotation: item.column === 0 ?  -6 : 6,
+      xPercent: item.column === 0 ?  -10 : 10
+    });
+    });
+}
+
+// Giro con pivote lejano. Original: index3.html y js/index3.js.
+function pivoteLejano({ mergedItems }) {
+  mergedItems.forEach(item => {
+    gsap.to(item.wrapper, {
+      ease: 'none',
+
+      startAt: {transformOrigin: () => `${1.5*(window.innerWidth-item.element.getBoundingClientRect().left)}px 0%`},
+      scrollTrigger: {
+        trigger: item.element,
+        start: 'clamp(top bottom)',
+        end: 'clamp(bottom top)',
+        scrub: true,
+        invalidateOnRefresh: true
+      },
+      rotation: (item.column+1)*2,
+      xPercent: (item.column+1)*14,
+      yPercent: (item.column)*-5
+    });
+  });
+}
+
+// Abanico 3D con cambio de tono. Original: index4.html y js/index4.js.
+function abanico3D({ columns, mergedItems }) {
+  const maxColumns = columns.length;
+  const middleColumn = Math.floor(maxColumns / 2);
+  const xIncrement = (maxColumns > 1) ? 400 / (maxColumns - 1) : 0;
+
+  mergedItems.forEach(item => {
+    gsap.set(item.element, {
+      perspective: 1500
+    });
+
+    let xPercentValue = 0;
+
+    if (item.column === 0) {
+      xPercentValue = -200;
+    } else if (item.column === middleColumn) {
+      xPercentValue = 0;
+    } else if (item.column === maxColumns - 1) {
+      xPercentValue = 200;
+    } else {
+      xPercentValue = -200 + (item.column * xIncrement);
+    }
+
+    const rotationXValue = -25*(item.column+1);
+    const zValue = 30*(item.column+1);
+
+    gsap
+    .timeline({
+      defaults: {
+        ease: 'power2'
+      },
+      scrollTrigger: {
+        trigger: item.element,
+        start: 'top bottom',
+        end: 'clamp(center top)',
+        scrub: true
+      }
+    })
+    .fromTo(item.wrapper, {
+      rotationX: rotationXValue,
+      z: zValue,
+      yPercent: 30,
+      xPercent: xPercentValue
+    }, {
+      startAt: {transformOrigin: '50% 100%'},
+      rotationX: 0,
+      z: 0,
+      yPercent: 0,
+      xPercent: 0
+    }, 0)
+    .fromTo(item.image, {
+      filter: 'hue-rotate(90deg)',
+      scale: 3
+    }, {
+      filter: 'hue-rotate(0deg)',
+      scale: 1
+    }, 0);
+  });
+}
+
+// Filas alternas en fundido. Original: index5.html y js/index5.js.
+function filasEnFundido({ mergedItems }) {
+  const gridObj = getGrid(mergedItems.map(item => item.element));
+
+  const rowMapping = {
+    even: {
+      skewX: 10,
+      xPercent: 2,
+      transformOrigin: '0% 50%'
+    },
+    odd: {
+      skewX: -10,
+      xPercent: -2,
+      transformOrigin: '100% 50%'
+    }
+  };
+
+  ['even', 'odd'].forEach(type => {
+    gridObj.rows(type).flat().forEach(row => {
+      gsap
+      .timeline({
+        defaults: {ease: 'none'},
+        scrollTrigger: {
+          trigger: row,
+          start: 'top bottom',
+          end: 'clamp(bottom top)',
+          scrub: true
+        }
+      })
+      .fromTo(row.querySelector('.fc-column__item-imgwrap'), {
+        transformOrigin: rowMapping[type].transformOrigin,
+        opacity: 0.1,
+        xPercent: rowMapping[type].xPercent,
+        skewX: rowMapping[type].skewX
+      }, {
+        opacity: 1,
+        xPercent: 0,
+        skewX: 0
+      }, 0)
+      .fromTo(row.querySelector('.fc-column__item-img'), {
+        scaleY: 1.2
+      }, {
+        scaleY: 1
+      }, 0)
+    });
+  });
+}
+
+// Filas inclinadas con rebote. Original: index6.html y js/index6.js.
+function filasConRebote({ mergedItems }) {
+  const gridObj = getGrid(mergedItems.map(item => item.element));
+
+  const rowMapping = {
+    even: {
+      skewX: -30,
+      xPercent: 50,
+      transformOrigin: '100% -10%'
+    },
+    odd: {
+      skewX: 30,
+      xPercent: -50,
+      transformOrigin: '0% -10%'
+    }
+  };
+
+  ['even', 'odd'].forEach(type => {
+    gridObj.rows(type).flat().forEach(row => {
+      gsap
+      .timeline({
+        defaults: { ease: 'back.out(1.5)' },
+        scrollTrigger: {
+          trigger: row,
+          start: 'top bottom',
+          end: 'clamp(bottom top)',
+          scrub: true
+        },
+      })
+      .fromTo(row.querySelector('.fc-column__item-imgwrap'), {
+        xPercent: rowMapping[type].xPercent,
+        skewX: rowMapping[type].skewX,
+      }, {
+        startAt: {transformOrigin: rowMapping[type].transformOrigin},
+        xPercent: 0,
+        skewX: 0
+      }, 0)
+      .fromTo(row.querySelector('.fc-column__item-img'), {
+        scale: 1.2
+      }, {
+        scale: 1
+      }, 0)
+
+    });
+  });
+}
+
+// Deriva lateral con estiramiento. Original: index7.html y js/index7.js.
+function derivaLateral({ mergedItems }) {
+  const gridObj = getGrid(mergedItems.map(item => item.element));
+
+  const rowMapping = {
+    even: {
+      skewX: 2,
+      xPercent: -50,
+      transformOrigin: '0% 50%'
+    },
+    odd: {
+      skewX: -2,
+      xPercent: 50,
+      transformOrigin: '100% 50%'
+    }
+  };
+
+  ['even', 'odd'].forEach(type => {
+    gridObj.rows(type).flat().forEach(row => {
+      gsap
+      .timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: row,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true
+        }
+      })
+      .to(row.querySelector('.fc-column__item-imgwrap'), {
+        xPercent: rowMapping[type].xPercent,
+        skewX: rowMapping[type].skewX
+      }, 0)
+      .to(row.querySelector('.fc-column__item-img'), {
+        ease: 'power1.in',
+        startAt: {transformOrigin: rowMapping[type].transformOrigin},
+        scaleX: 1.4
+      }, 0)
+
+    });
+  });
+}
+
+// Fotos que se despliegan en perspectiva. Original: index8.html y js/index8.js.
+function despliegue({ grid, columns, mergedItems }) {
+  gsap.set([grid, mergedItems.map(item => item.element)], {
+    perspective: 600
+  });
+
+  gsap.timeline({
+    defaults: { ease: 'power2' },
+    scrollTrigger: {
+      trigger: grid,
+      start: 'clamp(top bottom)',
+      end: 'clamp(bottom top)',
+      scrub: true
+    }
+  })
+  .to(columns[0], {
+    startAt: {transformOrigin: '100% 50%'},
+    rotationY: 8,
+    z: 20
+  }, 0)
+  .to(columns[1], {
+    startAt: {transformOrigin: '100% 50%'},
+    rotationY: 4
+  }, 0)
+  .to(columns[2], {
+    startAt: {transformOrigin: '0% 50%'},
+    rotationY: -3
+  }, 0)
+  .to(columns[3], {
+    startAt: {transformOrigin: '0% 50%'},
+    rotationY: -6,
+    z: 20
+  }, 0)
+
+  mergedItems.forEach(item => {
+    gsap.fromTo(item.wrapper, {
+      opacity: 0,
+      rotationX: -90,
+      transformOrigin: '50% 0%'
+    }, {
+      scrollTrigger: {
+        trigger: item.element,
+        start: 'top bottom',
+        end: 'clamp(center center-=25%)',
+        scrub: true
+      },
+      opacity: 1,
+      rotationX: 0
+    });
+  });
+}
+
+// Marcos que se alejan con zoom interior. Original: index9.html y js/index9.js.
+function zoomInterior({ mergedItems }) {
+  mergedItems.forEach(item => {
+    const lado = item.column - 1;
+    gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: item.element, start: 'clamp(top bottom)', end: 'clamp(bottom top)', scrub: true
+      }
+    })
+    .fromTo(item.wrapper, { skewX: -5 * lado }, {
+      scale: 0.7, xPercent: 30 * lado, skewX: 0, opacity: 0.5
+    }, 0)
+    .to(item.image, { scale: 1.6 }, 0);
+  });
+}
+
+// Entrada lateral desenfocada. Original: index10.html y js/index10.js.
+function entradaDesenfocada({ mergedItems }) {
+  mergedItems.forEach(item => {
+    const lado = item.column - 1;
+    const lateral = lado !== 0;
+    gsap.fromTo(item.wrapper, {
+      willChange: 'filter',
+      xPercent: 400 * lado,
+      opacity: 0,
+      scaleX: lateral ? 6 : 0.7,
+      scaleY: lateral ? 0.3 : 0.7,
+      filter: lateral ? 'blur(10px)' : 'blur(5px)'
+    }, {
+      startAt: { transformOrigin: ['0% 50%', '50% 50%', '100% 50%'][item.column] },
+      scrollTrigger: {
+        trigger: item.element, start: 'clamp(top bottom)', end: 'clamp(bottom top)', scrub: true
+      },
+      xPercent: 0, opacity: 1, scaleX: 1, scaleY: 1, filter: 'blur(0px)'
+    });
+  });
+}
+
+// Filas que se enrollan en tubo. Original: index11.html y js/index11.js.
+function tubo({ grid, mergedItems, textures, scene, viewport, cover, THREE, tsl }) {
+  const { Fn, uniform, texture, uv, vec2, vec3, vec4, positionGeometry, cos, sin, smoothstep } = tsl;
+  const MAX_WRAP = THREE.MathUtils.degToRad(150);
+  const WRAP_ZONE = 0.6;
+  const WRAP_DIRECTION = -1;
+  const SEGMENTS = 24;
+  const AMBIENT = 0.15;
+
+  const gridCenter = uniform(0);
+  const halfWidth = uniform(1);
+  const geometry = new THREE.PlaneGeometry(1, 1, SEGMENTS, SEGMENTS);
+  const meshes = mergedItems.map(item => {
+    const map = textures.get(item.image.src);
+    const center = uniform(new THREE.Vector2(0, 0));
+    const size = uniform(new THREE.Vector2(1, 1));
+
+    const flatX = center.x.add(positionGeometry.x.mul(size.x));
+    const flatY = center.y.add(positionGeometry.y.mul(size.y));
+    const below = flatY.negate().max(0);
+
+    const curvature = smoothstep(0, viewport.y.mul(WRAP_ZONE), below).mul(MAX_WRAP).div(halfWidth).max(1e-6);
+
+    const angle = flatX.sub(gridCenter).mul(curvature);
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    material.positionNode = Fn(() => {
+      const x = gridCenter.add(sin(angle).div(curvature));
+      const z = cos(angle).oneMinus().div(curvature).mul(WRAP_DIRECTION);
+      return vec3(x, flatY, z);
+    })();
+
+    material.colorNode = Fn(() => {
+      const shade = cos(angle).max(0).mul(1 - AMBIENT).add(AMBIENT).pow(2.2);
+      return vec4(texture(map, cover(uv(), size, vec2(map.image.width, map.image.height))).rgb.mul(shade), 1);
+    })();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.userData = { item, center, size };
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const place = () => {
+    const { innerWidth: width, innerHeight: height } = window;
+    const gridRect = grid.getBoundingClientRect();
+    gridCenter.value = gridRect.left + gridRect.width / 2 - width / 2;
+    halfWidth.value = gridRect.width / 2;
+    meshes.forEach(mesh => {
+      const rect = mesh.userData.item.element.getBoundingClientRect();
+      mesh.userData.center.value.set(rect.left + rect.width / 2 - width / 2, height / 2 - rect.top - rect.height / 2);
+      mesh.userData.size.value.set(rect.width, rect.height);
+    });
+  };
+  return { geometry, place };
+}
+
+// Acordeón de filas. Original: index12.html y js/index12.js.
+function acordeon({ grid, columns, items, mergedItems, textures, scene, cover, THREE, tsl }) {
+  const { Fn, uniform, texture, uv, vec2, vec3, vec4, positionGeometry, mix, min } = tsl;
+  const MAX_FOLD = 70;
+  const FLAT_AT = 0.5;
+  const LIGHT_ANGLE = 15;
+  const AMBIENT = 0.33;
+
+  const lit = angle => {
+    const light = degrees => AMBIENT + (1 - AMBIENT) * Math.max(0, Math.cos((degrees - LIGHT_ANGLE) * Math.PI / 180));
+    return Math.min(1, light(angle) / light(0));
+  };
+
+  const geometry = new THREE.PlaneGeometry(1, 1);
+
+  const gridLeft = uniform(0);
+  const columnWidth = uniform(1);
+  const meshes = mergedItems.map(item => {
+    const map = textures.get(item.image.src);
+    const size = uniform(new THREE.Vector2(1, 1));
+
+    const hingeTop = uniform(new THREE.Vector2(0, 0));
+    const hingeBottom = uniform(new THREE.Vector2(0, 0));
+
+    const shade = uniform(1);
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    material.positionNode = Fn(() => {
+      const x = gridLeft.add(columnWidth.mul(positionGeometry.x.add(0.5 + item.column)));
+      const edge = mix(hingeTop, hingeBottom, positionGeometry.y.negate().add(0.5));
+      return vec3(x, edge.x, edge.y);
+    })();
+
+    material.colorNode = Fn(() => {
+      return vec4(texture(map, cover(uv(), size, vec2(map.image.width, map.image.height))).rgb.mul(shade.pow(2.2)), 1);
+    })();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.userData = { item, size, hingeTop, hingeBottom, shade };
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const rows = items[0].map((_, row) => items.map(columnItems => meshes[mergedItems.indexOf(columnItems[row])]));
+
+  const place = () => {
+    const { innerWidth: width, innerHeight: height } = window;
+    const gridRect = grid.getBoundingClientRect();
+    gridLeft.value = gridRect.left - width / 2;
+    columnWidth.value = gridRect.width / columns.length;
+
+    const flatLine = height * FLAT_AT;
+
+    const edges = [];
+    const angles = [];
+    const heights = [];
+    let top = 0;
+    let depth = 0;
+    rows.forEach((row, pos) => {
+      const rect = row[0].userData.item.element.getBoundingClientRect();
+
+      const amount = gsap.utils.clamp(0, 1, (rect.top - flatLine) / (height - flatLine));
+
+      if ( pos === 0 || amount === 0 ) {
+        top = height / 2 - rect.top;
+        depth = 0;
+      }
+      const angle = (pos % 2 ? 1 : -1) * MAX_FOLD * amount;
+      edges.push([top, depth]);
+      angles.push(angle);
+      heights.push(rect.height);
+
+      const radians = angle * Math.PI / 180;
+      top -= rect.height * Math.cos(radians);
+      depth += rect.height * Math.sin(radians);
+    });
+    edges.push([top, depth]);
+
+    rows.forEach((row, pos) => row.forEach(mesh => {
+      mesh.userData.size.value.set(columnWidth.value, heights[pos]);
+      mesh.userData.hingeTop.value.set(...edges[pos]);
+      mesh.userData.hingeBottom.value.set(...edges[pos + 1]);
+      mesh.userData.shade.value = lit(angles[pos]);
+    }));
+  };
+  return { geometry, place };
+}
+
+// Columnas que ondean como banderas. Original: index13.html y js/index13.js.
+function banderas({ mergedItems, textures, scene, viewport, cover, THREE, tsl }) {
+  const { Fn, uniform, texture, uv, vec2, vec3, vec4, positionGeometry, modelWorldMatrix, cos, sin, smoothstep } = tsl;
+  const MAX_TWIST = THREE.MathUtils.degToRad(55);
+  const WAVE_LENGTH = 0.7;
+  const SWAY = 0.12;
+  const BULGE = 50;
+  const STILL_ABOVE = 0.25;
+  const STRONGEST_BELOW = 0.5;
+  const AMBIENT = 0.25;
+  const SEGMENTS = 32;
+  const geometry = new THREE.PlaneGeometry(1, 1, 1, SEGMENTS);
+  const meshes = mergedItems.map(item => {
+    const map = textures.get(item.image.src);
+    const size = uniform(new THREE.Vector2(1, 1));
+
+    const direction = item.column % 2 ? -1 : 1;
+    const offset = item.column * 1.3;
+
+    const below = modelWorldMatrix.mul(vec4(positionGeometry, 1)).y.negate().div(viewport.y);
+
+    const strength = smoothstep(-STILL_ABOVE, STRONGEST_BELOW, below);
+
+    const phase = below.mul(Math.PI * 2 / WAVE_LENGTH).add(offset);
+
+    const angle = strength.mul(cos(phase)).mul(MAX_TWIST * direction);
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    material.positionNode = Fn(() => {
+      const sway = strength.mul(sin(phase.add(0.8))).mul(SWAY);
+      const bulge = strength.mul(sin(phase)).mul(BULGE);
+      return vec3(
+        positionGeometry.x.mul(cos(angle)).add(sway),
+        positionGeometry.y,
+        positionGeometry.x.mul(size.x).mul(sin(angle)).add(bulge)
+      );
+    })();
+
+    material.colorNode = Fn(() => {
+      const shade = cos(angle).abs().mul(1 - AMBIENT).add(AMBIENT).pow(2.2);
+      return vec4(texture(map, cover(uv(), size, vec2(map.image.width, map.image.height))).rgb.mul(shade), 1);
+    })();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.userData = { item, size };
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const place = () => {
+    const { innerWidth: width, innerHeight: height } = window;
+    meshes.forEach(mesh => {
+      const rect = mesh.userData.item.element.getBoundingClientRect();
+      mesh.position.set(rect.left + rect.width / 2 - width / 2, height / 2 - rect.top - rect.height / 2, 0);
+      mesh.scale.set(rect.width, rect.height, 1);
+      mesh.userData.size.value.set(rect.width, rect.height);
+    });
+  };
+  return { geometry, place };
+}
+
+// Biombo de columnas. Original: index14.html y js/index14.js.
+function biombo({ grid, columns, mergedItems, textures, scene, viewport, cover, THREE, tsl }) {
+  const { Fn, uniform, texture, uv, vec2, vec3, vec4, positionGeometry, cos, sin, min, dot, smoothstep } = tsl;
+  const MAX_FOLD = THREE.MathUtils.degToRad(70);
+  const UNFOLD_ZONE = 0.6;
+  const SEGMENTS = 32;
+  const LIGHT = new THREE.Vector3(-0.6, 0.3, 1).normalize();
+  const AMBIENT = 0.45;
+
+  const gridCenter = uniform(0);
+  const panelWidth = uniform(1);
+  const geometry = new THREE.PlaneGeometry(1, 1, 1, SEGMENTS);
+  const meshes = mergedItems.map(item => {
+    const map = textures.get(item.image.src);
+    const center = uniform(new THREE.Vector2(0, 0));
+    const size = uniform(new THREE.Vector2(1, 1));
+
+    const panel = item.column - columns.length / 2;
+    const side = item.column % 2 ? -1 : 1;
+
+    const flatY = center.y.add(positionGeometry.y.mul(size.y));
+
+    const fold = Fn(() => smoothstep(0, viewport.y.mul(UNFOLD_ZONE), flatY.negate()).mul(MAX_FOLD));
+
+    const lit = normal => min(dot(normal, vec3(LIGHT.x, LIGHT.y, LIGHT.z)).max(0).mul(1 - AMBIENT).add(AMBIENT).div(AMBIENT + (1 - AMBIENT) * LIGHT.z), 1).pow(2.2);
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    material.positionNode = Fn(() => {
+      const angle = fold();
+
+      const t = positionGeometry.x.add(0.5);
+      const x = gridCenter.add(t.add(panel).mul(panelWidth).mul(cos(angle)));
+      const z = panelWidth.mul(sin(angle)).mul(side > 0 ? t : t.oneMinus()).negate();
+      return vec3(x, flatY, z);
+    })();
+
+    material.colorNode = Fn(() => {
+      const angle = fold();
+      const shade = lit(vec3(sin(angle).mul(side), 0, cos(angle)));
+      return vec4(texture(map, cover(uv(), size, vec2(map.image.width, map.image.height))).rgb.mul(shade), 1);
+    })();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.userData = { item, center, size };
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const place = () => {
+    const { innerWidth: width, innerHeight: height } = window;
+    const gridRect = grid.getBoundingClientRect();
+    gridCenter.value = gridRect.left + gridRect.width / 2 - width / 2;
+    panelWidth.value = gridRect.width / columns.length;
+    meshes.forEach(mesh => {
+      const rect = mesh.userData.item.element.getBoundingClientRect();
+      mesh.userData.center.value.set(rect.left + rect.width / 2 - width / 2, height / 2 - rect.top - rect.height / 2);
+      mesh.userData.size.value.set(rect.width, rect.height);
+    });
+  };
+  return { geometry, place };
+}
+
+// Suelo que se curva en pared. Original: index15.html y js/index15.js.
+function sueloCurvo({ mergedItems, textures, scene, viewport, cover, THREE, tsl }) {
+  const { Fn, uniform, texture, uv, vec2, vec3, vec4, positionGeometry, cos, sin, min, dot } = tsl;
+  const BEND = 0.25;
+  const SEGMENTS = 32;
+  const LIGHT = new THREE.Vector3(0, 0, 1);
+  const AMBIENT = 0.3;
+  const geometry = new THREE.PlaneGeometry(1, 1, 1, SEGMENTS);
+  const meshes = mergedItems.map(item => {
+    const map = textures.get(item.image.src);
+    const center = uniform(new THREE.Vector2(0, 0));
+    const size = uniform(new THREE.Vector2(1, 1));
+
+    const flatY = center.y.add(positionGeometry.y.mul(size.y));
+    const below = flatY.negate().max(0);
+
+    const radius = viewport.y.mul(BEND);
+    const turn = below.div(radius).min(Math.PI / 2);
+
+    const lit = normal => min(dot(normal, vec3(LIGHT.x, LIGHT.y, LIGHT.z)).max(0).mul(1 - AMBIENT).add(AMBIENT).div(AMBIENT + (1 - AMBIENT) * LIGHT.z), 1).pow(2.2);
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    material.positionNode = Fn(() => {
+      const x = center.x.add(positionGeometry.x.mul(size.x));
+      const y = flatY.max(0).sub(radius.mul(sin(turn)));
+      const z = radius.mul(cos(turn).oneMinus()).add(below.sub(radius.mul(Math.PI / 2)).max(0));
+      return vec3(x, y, z);
+    })();
+
+    material.colorNode = Fn(() => {
+      const shade = lit(vec3(0, sin(turn), cos(turn)));
+      return vec4(texture(map, cover(uv(), size, vec2(map.image.width, map.image.height))).rgb.mul(shade), 1);
+    })();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.userData = { item, center, size };
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const place = () => {
+    const { innerWidth: width, innerHeight: height } = window;
+    meshes.forEach(mesh => {
+      const rect = mesh.userData.item.element.getBoundingClientRect();
+      mesh.userData.center.value.set(rect.left + rect.width / 2 - width / 2, height / 2 - rect.top - rect.height / 2);
+      mesh.userData.size.value.set(rect.width, rect.height);
+    });
+  };
+  return { geometry, place };
+}
+
+// Suelo sinuoso. Original: index16.html y js/index16.js.
+function sueloSinuoso({ mergedItems, textures, scene, viewport, cover, THREE, tsl }) {
+  const { Fn, uniform, texture, uv, vec2, vec3, vec4, positionGeometry, cos, sin, min, dot } = tsl;
+  const BEND = 0.25;
+  const WINDING = THREE.MathUtils.degToRad(40);
+  const WINDING_PERIOD = 2.5;
+  const SEGMENTS = 32;
+  const LIGHT = new THREE.Vector3(0, 0, 1);
+  const AMBIENT = 0.3;
+
+  const heading = uniform(1);
+  const geometry = new THREE.PlaneGeometry(1, 1, 1, SEGMENTS);
+  const meshes = mergedItems.map(item => {
+    const map = textures.get(item.image.src);
+    const center = uniform(new THREE.Vector2(0, 0));
+    const size = uniform(new THREE.Vector2(1, 1));
+
+    const flatY = center.y.add(positionGeometry.y.mul(size.y));
+    const below = flatY.negate().max(0);
+
+    const radius = viewport.y.mul(BEND);
+    const turn = below.div(radius).min(Math.PI / 2);
+
+    const lit = normal => min(dot(normal, vec3(LIGHT.x, LIGHT.y, LIGHT.z)).max(0).mul(1 - AMBIENT).add(AMBIENT).div(AMBIENT + (1 - AMBIENT) * LIGHT.z), 1).pow(2.2);
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    material.positionNode = Fn(() => {
+      const x = center.x.add(positionGeometry.x.mul(size.x));
+      const y = flatY.max(0).sub(radius.mul(sin(turn)));
+      const z = radius.mul(cos(turn).oneMinus()).add(below.sub(radius.mul(Math.PI / 2)).max(0));
+
+      const swing = below.sub(radius.mul(Math.PI / 2)).max(0).div(viewport.y).mul(heading).mul(WINDING);
+      const ahead = z.sub(radius);
+      return vec3(x.mul(cos(swing)).add(ahead.mul(sin(swing))), y, radius.add(ahead.mul(cos(swing))).sub(x.mul(sin(swing))));
+    })();
+
+    material.colorNode = Fn(() => {
+      const shade = lit(vec3(0, sin(turn), cos(turn)));
+      return vec4(texture(map, cover(uv(), size, vec2(map.image.width, map.image.height))).rgb.mul(shade), 1);
+    })();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.userData = { item, center, size };
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const place = () => {
+    const { innerWidth: width, innerHeight: height } = window;
+
+    heading.value = Math.cos(window.scrollY / (height * WINDING_PERIOD) * Math.PI * 2);
+    meshes.forEach(mesh => {
+      const rect = mesh.userData.item.element.getBoundingClientRect();
+      mesh.userData.center.value.set(rect.left + rect.width / 2 - width / 2, height / 2 - rect.top - rect.height / 2);
+      mesh.userData.size.value.set(rect.width, rect.height);
+    });
+  };
+  return { geometry, place };
+}
+
+// Tela con ondas cruzadas. Original: index17.html y js/index17.js.
+function tela({ grid, mergedItems, textures, scene, viewport, cover, THREE, tsl }) {
+  const { Fn, uniform, texture, uv, vec2, vec3, vec4, positionGeometry, cos, sin, min, dot, normalize, smoothstep } = tsl;
+  const AMPLITUDE = 70;
+  const WAVE_LENGTH = 0.5;
+  const WAVE_WIDTH = 1.2;
+  const STILL_ABOVE = 0.1;
+  const STRONGEST_BELOW = 0.5;
+  const SEGMENTS = 16;
+  const LIGHT = new THREE.Vector3(-0.3, 0.6, 1).normalize();
+  const AMBIENT = 0.5;
+
+  const gridCenter = uniform(0);
+  const halfWidth = uniform(1);
+  const geometry = new THREE.PlaneGeometry(1, 1, SEGMENTS, SEGMENTS);
+  const meshes = mergedItems.map(item => {
+    const map = textures.get(item.image.src);
+    const center = uniform(new THREE.Vector2(0, 0));
+    const size = uniform(new THREE.Vector2(1, 1));
+
+    const flatX = center.x.add(positionGeometry.x.mul(size.x));
+    const flatY = center.y.add(positionGeometry.y.mul(size.y));
+    const across = flatX.sub(gridCenter);
+    const below = flatY.negate();
+
+    const lit = normal => min(dot(normal, vec3(LIGHT.x, LIGHT.y, LIGHT.z)).max(0).mul(1 - AMBIENT).add(AMBIENT).div(AMBIENT + (1 - AMBIENT) * LIGHT.z), 1).pow(2.2);
+
+    const picture = () => texture(map, cover(uv(), size, vec2(map.image.width, map.image.height))).rgb;
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    const strength = smoothstep(viewport.y.mul(-STILL_ABOVE), viewport.y.mul(STRONGEST_BELOW), below).mul(AMPLITUDE);
+
+    const k = viewport.y.mul(WAVE_LENGTH).reciprocal().mul(Math.PI * 2);
+    const kx = halfWidth.mul(WAVE_WIDTH * 2).reciprocal().mul(Math.PI * 2);
+    const phase1 = below.mul(k).add(across.mul(kx));
+    const phase2 = below.mul(k.mul(1.7)).sub(across.mul(kx.mul(1.3))).add(1);
+    const depth = sin(phase1).add(sin(phase2).mul(0.4)).mul(strength);
+
+    const slopeDown = cos(phase1).add(cos(phase2).mul(0.68)).mul(k).mul(strength);
+    const slopeAcross = cos(phase1).sub(cos(phase2).mul(0.52)).mul(kx).mul(strength);
+    material.positionNode = Fn(() => vec3(flatX, flatY, depth))();
+
+    material.colorNode = Fn(() => vec4(picture().mul(lit(normalize(vec3(slopeAcross.negate(), slopeDown, 1)))), 1))();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.userData = { item, center, size };
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const place = () => {
+    const { innerWidth: width, innerHeight: height } = window;
+    const gridRect = grid.getBoundingClientRect();
+    gridCenter.value = gridRect.left + gridRect.width / 2 - width / 2;
+    halfWidth.value = gridRect.width / 2;
+    meshes.forEach(mesh => {
+      const rect = mesh.userData.item.element.getBoundingClientRect();
+      mesh.userData.center.value.set(rect.left + rect.width / 2 - width / 2, height / 2 - rect.top - rect.height / 2);
+      mesh.userData.size.value.set(rect.width, rect.height);
+    });
+  };
+  return { geometry, place };
+}
+
+// Tiras de papel oscilantes. Original: index18.html y js/index18.js.
+function tirasDePapel({ grid, mergedItems, textures, scene, viewport, cover, THREE, tsl }) {
+  const { Fn, uniform, texture, uv, vec2, vec3, vec4, positionGeometry, cos, sin, min, dot, select, abs } = tsl;
+  const MAX_BEND = THREE.MathUtils.degToRad(45);
+  const COLUMN_OFFSET = 1.1;
+  const SWING_PERIOD = 1.6;
+  const SEGMENTS = 24;
+  const LIGHT = new THREE.Vector3(0, 0.45, 1).normalize();
+  const AMBIENT = 0.3;
+
+  const gridCenter = uniform(0);
+  const halfWidth = uniform(1);
+  const geometry = new THREE.PlaneGeometry(1, 1, 1, SEGMENTS);
+  const meshes = mergedItems.map(item => {
+    const map = textures.get(item.image.src);
+    const center = uniform(new THREE.Vector2(0, 0));
+    const size = uniform(new THREE.Vector2(1, 1));
+
+    const flatX = center.x.add(positionGeometry.x.mul(size.x));
+    const flatY = center.y.add(positionGeometry.y.mul(size.y));
+    const across = flatX.sub(gridCenter);
+    const below = flatY.negate();
+
+    const lit = normal => min(dot(normal, vec3(LIGHT.x, LIGHT.y, LIGHT.z)).max(0).mul(1 - AMBIENT).add(AMBIENT).div(AMBIENT + (1 - AMBIENT) * LIGHT.z), 1).pow(2.2);
+
+    const picture = () => texture(map, cover(uv(), size, vec2(map.image.width, map.image.height))).rgb;
+
+    const material = new THREE.MeshBasicNodeMaterial();
+
+    const swing = uniform(0);
+
+    const along = below.max(0);
+    const onBend = along.min(viewport.y.mul(0.5));
+    const beyond = along.sub(onBend);
+    const bend = swing.mul(MAX_BEND).div(viewport.y.mul(0.5));
+    const curvature = select(abs(bend).lessThan(1e-7), 1e-7, bend);
+    const angle = onBend.mul(curvature);
+
+    material.positionNode = Fn(() => vec3(
+      flatX,
+      flatY.add(along).sub(sin(angle).div(curvature)).sub(beyond.mul(cos(angle))),
+      cos(angle).oneMinus().div(curvature).add(beyond.mul(sin(angle)))
+    ))();
+
+    material.colorNode = Fn(() => vec4(picture().mul(lit(vec3(0, sin(angle), cos(angle)))), 1))();
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.userData = { item, center, size, swing };
+    scene.add(mesh);
+    return mesh;
+  });
+
+  const place = () => {
+    const { innerWidth: width, innerHeight: height } = window;
+    const gridRect = grid.getBoundingClientRect();
+    gridCenter.value = gridRect.left + gridRect.width / 2 - width / 2;
+    halfWidth.value = gridRect.width / 2;
+
+    meshes.forEach(mesh => {
+      mesh.userData.swing.value = Math.sin(window.scrollY / (height * SWING_PERIOD) * Math.PI * 2 + mesh.userData.item.column * COLUMN_OFFSET);
+    });
+    meshes.forEach(mesh => {
+      const rect = mesh.userData.item.element.getBoundingClientRect();
+      mesh.userData.center.value.set(rect.left + rect.width / 2 - width / 2, height / 2 - rect.top - rect.height / 2);
+      mesh.userData.size.value.set(rect.width, rect.height);
+    });
+  };
+  return { geometry, place };
+}
+
+// El lienzo usa la misma cámara y el mismo encuadre que las ocho escenas de Codrops.
+// Cada efecto define la geometría, la luz y cómo colocar sus piezas al desplazarse.
+async function montarEscena(efecto, datos, signal) {
+  const [THREE, tsl] = await Promise.all([import('three/webgpu'), import('three/tsl')]);
+  if (signal.aborted) return;
+  const renderer = new THREE.WebGPURenderer({ alpha: true, antialias: true });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 10000);
+  const viewport = tsl.uniform(new THREE.Vector2(1, 1));
+  const textures = new Map();
+  let geometria, iniciado = false, visible = false, entregado = false;
+  let ultimoScroll = null, medir = true;
+  const alRedimensionar = () => { medir = true; };
+  let place;
+
+  function dibujar() {
+    if (medir) {
+      const { innerWidth: width, innerHeight: height } = window;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.position.z = height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      camera.near = camera.position.z / 10;
+      camera.far = camera.position.z * 10;
+      camera.updateProjectionMatrix();
+      viewport.value.set(width, height);
+      medir = false;
+      ultimoScroll = null;
+    }
+    if (ultimoScroll === window.scrollY) return;
+    ultimoScroll = window.scrollY;
+    place();
+    if (visible) renderer.render(scene, camera);
+  }
+
+  function desmontar() {
+    gsap.ticker.remove(dibujar);
+    window.removeEventListener('resize', alRedimensionar);
+    if (visible) root.classList.remove('fc-con-gpu');
+    visible = false;
+    renderer.domElement.remove();
+    scene.children.forEach(mesh => mesh.material.dispose());
+    geometria?.dispose();
+    new Set(textures.values()).forEach(map => map.dispose());
+    if (iniciado) renderer.dispose();
+  }
+
+  try {
+    await renderer.init();
+    iniciado = true;
+    if (signal.aborted) return;
+    const { backend } = renderer;
+    const gl = backend.gl;
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    const software = backend.isWebGPUBackend
+      ? backend.device.adapterInfo?.isFallbackAdapter
+      : /swiftshader|llvmpipe|software/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    if (software) throw Error('El navegador usa renderizado por software.');
+
+    // Varias celdas pueden compartir la misma foto y su textura.
+    const loader = new THREE.TextureLoader();
+    const urls = [...new Set(datos.mergedItems.map(item => item.image.src))];
+    const resultados = await Promise.allSettled(urls.map(url => loader.loadAsync(url)));
+    resultados.forEach((resultado, i) => {
+      if (resultado.status !== 'fulfilled') return;
+      const map = resultado.value;
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      textures.set(urls[i], map);
+    });
+    if (signal.aborted) return;
+    if (!textures.size) throw Error('No se han podido cargar las fotos.');
+    // Si falla una foto remota, usa otra de la serie también para esa celda.
+    const reserva = textures.values().next().value;
+    for (const url of urls) if (!textures.has(url)) textures.set(url, reserva);
+
+    const { Fn, min, vec2 } = tsl;
+    const cover = Fn(([uv, size, image]) => {
+      const ratio = vec2(
+        min(size.x.div(size.y).div(image.x.div(image.y)), 1),
+        min(size.y.div(size.x).div(image.y.div(image.x)), 1)
+      );
+      return uv.mul(ratio).add(vec2(0.5, 0.8).mul(ratio.oneMinus()));
+    });
+    const montaje = efecto({ ...datos, scene, viewport, textures, cover, THREE, tsl });
+    geometria = montaje.geometry;
+    place = montaje.place;
+    renderer.setClearColor(0x000000, 0);
+    dibujar();
+    await renderer.compileAsync(scene, camera);
+    if (signal.aborted) return;
+
+    renderer.domElement.className = 'fc-canvas';
+    renderer.domElement.setAttribute('aria-hidden', 'true');
+    root.append(renderer.domElement);
+    visible = true;
+    medir = true;
+    dibujar();
+    root.classList.add('fc-con-gpu');
+    gsap.ticker.add(dibujar);
+    window.addEventListener('resize', alRedimensionar);
+    signal.addEventListener('abort', desmontar, { once:true });
+    renderer.onDeviceLost = () => {
+      if (signal.aborted || !visible) return;
+      signal.removeEventListener('abort', desmontar);
+      desmontar();
+      aviso.textContent = 'Se perdió la conexión con la GPU. Se muestra la cuadrícula estática.';
+    };
+    entregado = true;
+  } finally {
+    if (!entregado) desmontar();
+  }
+}
+
+const modeloFoto = grid.querySelector('figure').cloneNode(true);
+function crearCuadricula(numero) {
+  const nColumnas = Number(getComputedStyle(root).getPropertyValue('--fc-grid-columns'));
+  const nFilas = numero === 16 ? 10 : 8;
+  const columnas = [];
+  for (let c = 0; c < nColumnas; c++) {
+    const columna = document.createElement('div');
+    columna.className = 'fc-column';
+    for (let f = 0; f < nFilas; f++) {
+      const marco = modeloFoto.cloneNode(true);
+      // El original reparte sus 72 imágenes por filas con un salto de siete.
+      const indice = (numero * 11 + (f * nColumnas + c) * 7) % 72;
+      marco.querySelector('img').src = `https://picsum.photos/id/${fotos[indice % fotos.length]}/800/600`;
+      columna.append(marco);
+    }
+    columnas.push(columna);
+  }
+  grid.replaceChildren(...columnas);
+}
+
+let media;
+let numero;
+function seleccionar() {
+  media?.revert();
+  const anterior = numero ?? 1;
+  numero = Number(selector.value);
+  root.classList.replace('fc-demo-' + anterior, 'fc-demo-' + numero);
+  aviso.textContent = '';
+  if (anterior !== numero) {
+    window.scrollTo({top:0, behavior:'instant'});
+    crearCuadricula(numero);
+  }
+  if (!gsap || !ScrollTrigger) return;
+  const columns = [...grid.children];
+  const items = columns.map((columna, column) => [...columna.children].map(element => ({
+    element, column, wrapper:element.firstElementChild, image:element.querySelector('img')
+  })));
+  const datos = { grid, columns, items, mergedItems:items.flat() };
+  const efecto = animaciones[numero - 1];
+
+  media = gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    const carga = new AbortController();
+    const lenis = Lenis && new Lenis({ autoRaf:false, smoothWheel:true, lerp:numero === 5 ? 0.2 : 0.15 });
+    const tick = tiempo => lenis.raf(tiempo * 1000);
     if (lenis) {
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
     }
-    // Al cambiar de variante, recupera el estado inicial de todas las fotos.
-    let contexto;
-    function cambiar() {
-      contexto?.revert();
-      contexto = gsap.context(() => animar(Number(selector.value)), root);
+    if (numero <= 10) {
+      efecto(datos);
       ScrollTrigger.refresh();
+    } else {
+      montarEscena(efecto, datos, carga.signal).catch(error => {
+        if (carga.signal.aborted) return;
+        aviso.textContent = 'La vista 3D no está disponible. Se muestra la cuadrícula estática.';
+        console.warn('No se pudo cargar la variante 3D.', error);
+      });
     }
-    opciones.hidden = false;
-    selector.addEventListener('change', cambiar);
-    cambiar();
     return () => {
-      selector.removeEventListener('change', cambiar);
-      contexto.revert();
-      opciones.hidden = true;
+      carga.abort();
+      aviso.textContent = '';
       gsap.ticker.remove(tick);
       lenis?.destroy();
     };
   });
-  Promise.allSettled([document.fonts.ready, ...Array.from(grid.querySelectorAll('img'), img => img.decode())])
-    .then(() => ScrollTrigger.refresh());
 }
 
-function animar(variante) {
-  const filas = Array.from(grid.children);
-  filas.forEach((fila, i) => {
-    const marcos = Array.from(fila.children);
-    const lado = i % 2 === 0 ? -1 : 1;
-    if (variante === 1) {
-      // Cada fila entra de un lado y pierde la inclinación al encajar.
-      const entrada = gsap.timeline({scrollTrigger:{
-        trigger:fila, start:'top bottom', end:'clamp(center 40%)', scrub:true
-      }});
-      entrada.fromTo(marcos, {xPercent:lado * 50, skewX:-lado * 25, transformOrigin:lado < 0 ? 'left top' : 'right top'},
-        {xPercent:0, skewX:0, ease:'back.out(1.3)'}, 0);
-      entrada.fromTo(fila.querySelectorAll('img'), {scale:1.2}, {scale:1, ease:'none'}, 0);
-    } else {
-      // Los laterales pivotan sobre sus esquinas; el centro avanza recto.
-      marcos.forEach((marco, columna) => {
-        const eje = columna - 1;
-        gsap.to(marco, {
-          xPercent:eje * 10, yPercent:eje === 0 ? -20 : 0, rotation:eje * 7,
-          transformOrigin:eje < 0 ? 'left bottom' : 'right bottom', ease:'none',
-          scrollTrigger:{trigger:fila, start:'top bottom', end:'bottom top', scrub:true}
-        });
-      });
-    }
-  });
-}
+if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+root.querySelector('.fc-opciones').hidden = false;
+selector.addEventListener('change', seleccionar);
+seleccionar();
+document.fonts.ready.then(() => ScrollTrigger?.refresh());
 </script>
 </body>
 </html>
