@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
 Iconos con estallido
-Siete iconos responden al pulsarlos con chispas, rebotes u ondas.
+Siete iconos responden al pulsarlos. El carrito sale por la derecha y reaparece por la izquierda con una estela azul.
 Uso: Confirmar reacciones de Me gusta, marcar favoritos o añadir al carrito.
 Fuente: https://github.com/codrops/Animocons — licencia Codrops: no redistribuir tal cual; código reescrito
 Dependencias: mo.js 1.7.1 por CDN.
@@ -18,6 +18,7 @@ Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y a
 .ia-root {
   --ia-papel:#f6f3ec; --ia-tinta:#292823; --ia-borde:#c9c5b9; --ia-tarjeta:#fffdf7;
   --ia-rosa:#ae3158; --ia-azul:#365dae; --ia-oro:#916000; --ia-verde:#24715f;
+  --ia-carrito-reposo:#c0c1c3; --ia-carrito-activo:#9bbadc;
   box-sizing:border-box; min-height:100svh; padding:clamp(1.25rem,5vw,5rem);
   background:var(--ia-papel); color:var(--ia-tinta); font:1rem/1.5 system-ui,sans-serif;
 }
@@ -44,6 +45,8 @@ Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y a
 .ia-figura svg {display:block; width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 .ia-boton[aria-pressed="true"] .ia-relleno {fill:currentColor; fill-opacity:.22}
 .ia-brillos {position:absolute; inset:0}
+.ia-pista-carrito {position:relative; color:var(--ia-carrito-reposo)}
+.ia-boton[aria-pressed="true"] .ia-pista-carrito {color:var(--ia-carrito-activo)}
 @media (prefers-reduced-motion:reduce) {
   .ia-brillos {display:none}
   .ia-figura {transform:none!important}
@@ -76,7 +79,7 @@ Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y a
     Notificaciones
   </button>
   <button class="ia-boton" type="button" data-ia="carrito" aria-label="Añadir al carrito" aria-pressed="false">
-    <span class="ia-escena" aria-hidden="true"><span class="ia-figura"><svg viewBox="0 0 32 32"><path class="ia-relleno" d="m8 10 20-1-3 10H10Z"/><path d="M3 5h4l4 18h13"/><circle cx="12" cy="27" r="1.5"/><circle cx="23" cy="27" r="1.5"/></svg></span></span>
+    <span class="ia-escena" aria-hidden="true"><span class="ia-pista-carrito"><span class="ia-figura"><svg viewBox="0 0 32 32"><path class="ia-relleno" d="m8 10 20-1-3 10H10Z"/><path d="M3 5h4l4 18h13"/><circle cx="12" cy="27" r="1.5"/><circle cx="23" cy="27" r="1.5"/></svg></span></span></span>
     Añadir al carrito
   </button>
   <button class="ia-boton" type="button" data-ia="mapa" aria-label="Marcar lugar" aria-pressed="false">
@@ -142,10 +145,27 @@ Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y a
           {rotateZ:0, easing:'elastic.out', duration:680}),
           rafaga(2, {shape:'line', stroke:color, strokeWidth:2}, {rotate:90}));
         break;
-      case 'carrito':
-        secuencia.add(gesto({y:{0:-13}, rotateZ:{0:-8}}, {y:0, rotateZ:0}),
-          rafaga(6, {shape:'rect', delay:140}, {degree:100, rotate:130}));
+      case 'carrito': {
+        const gris = estilos.getPropertyValue('--ia-carrito-reposo').trim();
+        const azul = estilos.getPropertyValue('--ia-carrito-activo').trim();
+        const estela = rafaga(1, {
+          shape:'line', stroke:azul, fill:gris, opacity:.6, radius:{60:0}, scale:1,
+          duration:600, easing:mojs.easing.bezier(.1, 1, .3, 1)
+        }, {top:'90%', radius:{30:100}, degree:20, rotate:-90});
+
+        // El salto de +350 % a −350 % sucede cuando el carrito se desvanece.
+        const recorrido = mojs.easing.path('M0 100 C0 0 50 0 50 0 V200 C50 200 50 100 100 100');
+        const visibilidad = mojs.easing.path('M0 0 C1 0 26 100 51 100 S101 0 100 0');
+        secuencia.add(estela, new mojs.Tween({
+          duration:400, easing:'ease.inout',
+          onUpdate(avance) {
+            figura.style.transform = `translateX(${350 * recorrido(avance)}%)`;
+            figura.style.opacity = visibilidad(avance);
+            figura.style.color = avance < .5 ? gris : '';
+          }
+        }));
         break;
+      }
       case 'mapa':
         secuencia.add(new mojs.Html({el:figura, y:{'-22':0}, duration:580, easing:'bounce.out'}),
           onda({y:20, scaleY:.28, delay:190}));
@@ -159,7 +179,12 @@ Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y a
 
   document.querySelectorAll('.ia-root .ia-boton').forEach(boton => {
     boton.addEventListener('click', () => {
-      boton.setAttribute('aria-pressed', String(boton.getAttribute('aria-pressed') !== 'true'));
+      const activar = boton.getAttribute('aria-pressed') !== 'true';
+      boton.setAttribute('aria-pressed', String(activar));
+      if (boton.dataset.ia === 'carrito' && !activar) {
+        secuencias.get(boton)?.stop(1);
+        return;
+      }
       if (movimientoReducido.matches || !window.mojs) return;
       if (!secuencias.has(boton)) secuencias.set(boton, crearEfecto(boton));
       secuencias.get(boton).replay();
