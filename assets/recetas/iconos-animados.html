@@ -1,0 +1,176 @@
+<!doctype html>
+<!--
+Iconos con estallido
+Siete iconos responden al pulsarlos con chispas, rebotes u ondas.
+Uso: Confirmar reacciones de Me gusta, marcar favoritos o añadir al carrito.
+Fuente: https://github.com/codrops/Animocons — licencia Codrops: no redistribuir tal cual; código reescrito
+Dependencias: mo.js 1.7.1 por CDN.
+Adaptación: Copia los botones que necesites. Cambia los colores en .ia-root y ajusta el movimiento de cada icono en crearEfecto().
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iconos con estallido · Recetas de movimiento</title>
+<style>
+/* CSS */
+.ia-page {margin:0}
+.ia-root {
+  --ia-papel:#f6f3ec; --ia-tinta:#292823; --ia-borde:#c9c5b9; --ia-tarjeta:#fffdf7;
+  --ia-rosa:#ae3158; --ia-azul:#365dae; --ia-oro:#916000; --ia-verde:#24715f;
+  box-sizing:border-box; min-height:100svh; padding:clamp(1.25rem,5vw,5rem);
+  background:var(--ia-papel); color:var(--ia-tinta); font:1rem/1.5 system-ui,sans-serif;
+}
+.ia-root * {box-sizing:border-box}
+.ia-head,.ia-demo {max-width:64rem; margin-inline:auto}
+.ia-head {padding-bottom:1.3rem; border-bottom:1px solid var(--ia-borde)}
+.ia-head a {color:inherit; font:.85rem ui-monospace,monospace; text-underline-offset:.25em}
+.ia-head h1 {font:500 clamp(2.4rem,7vw,5.5rem)/1 Georgia,serif; letter-spacing:-.05em; margin:.55em 0 .2em}
+.ia-head p {margin:0}
+.ia-demo {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.75rem; margin-block:2rem}
+.ia-boton {
+  --ia-acento:var(--ia-azul);
+  display:grid; justify-items:center; align-content:center; gap:.35rem; min-height:9rem;
+  background:var(--ia-tarjeta); color:var(--ia-tinta); border:1px solid var(--ia-borde);
+  border-radius:1rem; font:600 .9rem/1.4 system-ui,sans-serif; cursor:pointer;
+}
+.ia-boton[data-ia="corazon"],.ia-boton[data-ia="mapa"] {--ia-acento:var(--ia-rosa)}
+.ia-boton[data-ia="estrella"],.ia-boton[data-ia="campana"] {--ia-acento:var(--ia-oro)}
+.ia-boton[data-ia="carrito"],.ia-boton[data-ia="micro"] {--ia-acento:var(--ia-verde)}
+.ia-boton[aria-pressed="true"] {color:var(--ia-acento); border-color:currentColor}
+.ia-root :focus-visible {outline:3px solid var(--ia-azul); outline-offset:3px}
+.ia-escena {position:relative; display:grid; place-items:center; width:5rem; height:5rem; pointer-events:none}
+.ia-figura {display:block; width:2.6rem; height:2.6rem}
+.ia-figura svg {display:block; width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.ia-boton[aria-pressed="true"] .ia-relleno {fill:currentColor; fill-opacity:.22}
+.ia-brillos {position:absolute; inset:0}
+@media (prefers-reduced-motion:reduce) {
+  .ia-brillos {display:none}
+  .ia-figura {transform:none!important}
+}
+</style>
+</head>
+<body class="ia-page">
+<!-- HTML -->
+<main class="ia-root">
+<header class="ia-head">
+  <a href="index.html">← Todas las recetas</a>
+  <h1>Iconos con estallido</h1>
+  <p>Pulsa un icono para activarlo. Vuelve a pulsarlo para quitar la selección.</p>
+</header>
+<div class="ia-demo">
+  <button class="ia-boton" type="button" data-ia="corazon" aria-label="Me gusta" aria-pressed="false">
+    <span class="ia-escena" aria-hidden="true"><span class="ia-figura"><svg viewBox="0 0 32 32"><path class="ia-relleno" d="M16 27C13 24 4 18 4 11.7c0-6.3 7.7-9.1 12-2.8 4.7-6.2 12-3.4 12 2.8C28 18 20 24 16 27Z"/></svg></span></span>
+    Me gusta
+  </button>
+  <button class="ia-boton" type="button" data-ia="pulgar" aria-label="Aprobar" aria-pressed="false">
+    <span class="ia-escena" aria-hidden="true"><span class="ia-figura"><svg viewBox="0 0 32 32"><path class="ia-relleno" d="M11 14c3-2 5-6 5-10 3-.5 5 1.8 4 5.5l-.8 3H26q3 0 2 3.6l-2.2 8.6Q25 27 22 27h-6l-5-1.8Z"/><rect x="4" y="14" width="6" height="13" rx="1.5"/></svg></span></span>
+    Aprobar
+  </button>
+  <button class="ia-boton" type="button" data-ia="estrella" aria-label="Favorito" aria-pressed="false">
+    <span class="ia-escena" aria-hidden="true"><span class="ia-figura"><svg viewBox="0 0 32 32"><path class="ia-relleno" d="m16 3 3.8 8.4 9.2 1-6.9 6.4 1.9 9.1-8-4.7-8 4.7 1.9-9.1L3 12.4l9.2-1Z"/></svg></span></span>
+    Favorito
+  </button>
+  <button class="ia-boton" type="button" data-ia="campana" aria-label="Notificaciones" aria-pressed="false">
+    <span class="ia-escena" aria-hidden="true"><span class="ia-figura"><svg viewBox="0 0 32 32"><path class="ia-relleno" d="M5 22c3-3 3-5 3-9a8 8 0 0 1 16 0c0 4 0 6 3 9Z"/><path d="M13 26q3 5 6 0M16 3v2"/></svg></span></span>
+    Notificaciones
+  </button>
+  <button class="ia-boton" type="button" data-ia="carrito" aria-label="Añadir al carrito" aria-pressed="false">
+    <span class="ia-escena" aria-hidden="true"><span class="ia-figura"><svg viewBox="0 0 32 32"><path class="ia-relleno" d="m8 10 20-1-3 10H10Z"/><path d="M3 5h4l4 18h13"/><circle cx="12" cy="27" r="1.5"/><circle cx="23" cy="27" r="1.5"/></svg></span></span>
+    Añadir al carrito
+  </button>
+  <button class="ia-boton" type="button" data-ia="mapa" aria-label="Marcar lugar" aria-pressed="false">
+    <span class="ia-escena" aria-hidden="true"><span class="ia-figura"><svg viewBox="0 0 32 32"><path class="ia-relleno" d="M16 29S6 18 6 12a10 10 0 0 1 20 0c0 6-10 17-10 17Z"/><circle cx="16" cy="12" r="3.4"/></svg></span></span>
+    Marcar lugar
+  </button>
+  <button class="ia-boton" type="button" data-ia="micro" aria-label="Micrófono" aria-pressed="false">
+    <span class="ia-escena" aria-hidden="true"><span class="ia-figura"><svg viewBox="0 0 32 32"><rect class="ia-relleno" x="12" y="3" width="8" height="16" rx="4"/><path d="M7.5 14a8.5 8.5 0 0 0 17 0M16 23v5m-5 0h10"/></svg></span></span>
+    Micrófono
+  </button>
+</div>
+</main>
+<script async src="https://cdn.jsdelivr.net/npm/@mojs/core@1.7.1/dist/mo.umd.js"></script>
+<script>
+// JS
+(() => {
+  const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
+  const secuencias = new Map();
+
+  function crearEfecto(boton) {
+    const figura = boton.querySelector('.ia-figura');
+    const capa = document.createElement('span');
+    capa.className = 'ia-brillos';
+    figura.before(capa);
+    const estilos = getComputedStyle(boton);
+    const color = estilos.getPropertyValue('--ia-acento').trim();
+    const secuencia = new mojs.Timeline();
+
+    function onda(opciones = {}) {
+      return new mojs.Shape({
+        parent:capa, fill:'none', stroke:color, strokeWidth:{3:0}, radius:{17:37},
+        duration:460, easing:'quad.out', ...opciones
+      });
+    }
+    function rafaga(cantidad, particula, opciones = {}) {
+      return new mojs.Burst({
+        parent:capa, count:cantidad, radius:{20:41}, ...opciones,
+        children:{fill:color, radius:{3.5:0}, duration:440, easing:'quad.out', ...particula}
+      });
+    }
+    function gesto(inicio, reposo) {
+      return new mojs.Html({el:figura, duration:140, easing:'quad.out', ...inicio})
+        .then({duration:370, easing:'back.out', ...reposo});
+    }
+
+    switch (boton.dataset.ia) {
+      case 'corazon': {
+        const tonos = ['rosa','azul','oro','verde'].map(tono =>
+          estilos.getPropertyValue('--ia-' + tono).trim());
+        secuencia.add(onda(), rafaga(12, {fill:tonos, delay:55}));
+        break;
+      }
+      case 'pulgar':
+        secuencia.add(rafaga(8, {shape:'line', stroke:color, strokeWidth:2, radius:{7:0}}),
+          gesto({y:{0:-7}, rotateZ:{0:-24}}, {y:0, rotateZ:0, easing:'bounce.out'}));
+        break;
+      case 'estrella':
+        secuencia.add(rafaga(5, {shape:'rect', rotate:45, radius:{5:0}}),
+          gesto({scale:{1:1.22}, rotateZ:{0:20}}, {scale:1, rotateZ:0}));
+        break;
+      case 'campana':
+        secuencia.add(gesto({transformOrigin:'50% 20%', rotateZ:{0:22}},
+          {rotateZ:0, easing:'elastic.out', duration:680}),
+          rafaga(2, {shape:'line', stroke:color, strokeWidth:2}, {rotate:90}));
+        break;
+      case 'carrito':
+        secuencia.add(gesto({y:{0:-13}, rotateZ:{0:-8}}, {y:0, rotateZ:0}),
+          rafaga(6, {shape:'rect', delay:140}, {degree:100, rotate:130}));
+        break;
+      case 'mapa':
+        secuencia.add(new mojs.Html({el:figura, y:{'-22':0}, duration:580, easing:'bounce.out'}),
+          onda({y:20, scaleY:.28, delay:190}));
+        break;
+      case 'micro':
+        secuencia.add(onda(), onda({delay:110}), onda({delay:220}));
+        break;
+    }
+    return secuencia;
+  }
+
+  document.querySelectorAll('.ia-root .ia-boton').forEach(boton => {
+    boton.addEventListener('click', () => {
+      boton.setAttribute('aria-pressed', String(boton.getAttribute('aria-pressed') !== 'true'));
+      if (movimientoReducido.matches || !window.mojs) return;
+      if (!secuencias.has(boton)) secuencias.set(boton, crearEfecto(boton));
+      secuencias.get(boton).replay();
+    });
+  });
+  movimientoReducido.addEventListener('change', () => {
+    if (movimientoReducido.matches) {
+      for (const secuencia of secuencias.values()) secuencia.stop(1);
+    }
+  });
+})();
+</script>
+</body>
+</html>
