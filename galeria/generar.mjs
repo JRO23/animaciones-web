@@ -107,20 +107,21 @@ const badge = date => `<span class="new" data-date="${esc(date)}" hidden>Nuevo</
 
 function card(item, group, variants = []) {
   const list = variants.map(v => `<li><a href="${esc(v.archivo)}" target="_blank" rel="noopener">${esc(v.titulo)}</a> ${badge(v.modificado)}</li>`).join('');
-  const localNotice = item.archivo === 'assets/recetas/texto-caracteres.html' ? ' data-file-only' : '';
-  const preview = item.aviso ? `<div class="notice"${localNotice}><p>${esc(item.aviso)}</p>${
+  const showDemo = !item.aviso || !list;
+  const httpOnly = item.aviso && !list ? ' data-http-only hidden' : '';
+  const notice = item.aviso ? `<div class="notice"${list ? '' : ' data-file-only'}><p>${esc(item.aviso)}</p>${
     list ? '<p>Desde la raíz de la skill, ejecuta <code>npx http-server -c-1 assets</code> y abre <code>/interlude/demo/index.html</code> en la dirección que indique el servidor.</p>'
-    : item.usaCaracteres ? '<a href="?grupo=1">Ver las demos de texto en esta galería</a>' : ''}</div>`
-    : `<div class="preview" data-url="${esc(item.demo)}" aria-label="Vista previa de ${esc(item.titulo)}">
-      <span class="rest">Vista previa en reposo</span></div>`;
+    : item.usaCaracteres ? '<a href="?grupo=1">Ver las demos de texto en esta galería</a>' : ''}</div>` : '';
+  const preview = showDemo ? `<div class="preview" data-url="${esc(item.demo)}" aria-label="Vista previa de ${esc(item.titulo)}"${httpOnly}>
+      <span class="rest">Vista previa en reposo</span></div>` : '';
   return `<article data-group="${group}" data-category="${esc(item.categoria)}" class="${list ? 'feature' : ''}">
-    ${preview}
+    ${notice}${preview}
     <div class="info">
       <div class="meta"><span>${esc(item.categoria)}</span>${badge(item.modificado)}</div>
       <h2>${esc(item.titulo)}</h2><p class="description">${esc(item.descripcion)}</p>
       <dl><dt>Uso</dt><dd>${esc(item.uso)}</dd><dt>Dependencias</dt><dd>${esc(item.dependencias)}</dd></dl>
       ${list ? `<details open><summary>Transiciones (${variants.length})</summary><ul>${list}</ul></details>` : ''}
-      <div class="actions">${item.aviso ? '' : `<a href="${esc(item.demo)}" target="_blank" rel="noopener">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>`}
+      <div class="actions">${showDemo ? `<a href="${esc(item.demo)}" target="_blank" rel="noopener"${httpOnly}>Abrir a pantalla completa <span aria-hidden="true">↗</span></a>` : ''}
       <a href="${esc(item.archivo)}" ${group === 0 ? 'download' : 'target="_blank" rel="noopener"'}>${group === 0 ? 'Descargar receta' : list ? 'Leer instrucciones' : 'Ver archivo'}</a>
       ${item.demoEnVivo ? `<a href="${esc(item.demoEnVivo)}" target="_blank" rel="noopener" data-http-only hidden>Ver demo en vivo</a>` : ''}</div>
     </div></article>`;
@@ -242,7 +243,7 @@ function client() {
   }
   function unload(preview) { preview.querySelector('iframe')?.remove(); }
   function load(preview) {
-    if (motion.matches || document.hidden || preview.closest('article').hidden || preview.querySelector('iframe')) return;
+    if (preview.hidden || motion.matches || document.hidden || preview.closest('article').hidden || preview.querySelector('iframe')) return;
     const frame = document.createElement('iframe');
     frame.title = preview.getAttribute('aria-label');
     frame.loading = 'lazy';

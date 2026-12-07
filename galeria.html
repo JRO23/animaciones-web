@@ -353,13 +353,14 @@ li { border:1px solid #554d5d; padding:.2rem .5rem; border-radius:.35rem; font:.
       <a href="assets/recetas/doble-imagen-lookbook.html" download>Descargar receta</a>
       </div>
     </div></article><article data-group="0" data-category="Texto" class="">
-    <div class="notice" data-file-only><p>Esta receta importa módulos locales y necesita un servidor.</p><a href="?grupo=1">Ver las demos de texto en esta galería</a></div>
+    <div class="notice" data-file-only><p>Esta receta importa módulos locales y necesita un servidor.</p><a href="?grupo=1">Ver las demos de texto en esta galería</a></div><div class="preview" data-url="assets/recetas/texto-caracteres.html" aria-label="Vista previa de Taller de caracteres" data-http-only hidden>
+      <span class="rest">Vista previa en reposo</span></div>
     <div class="info">
       <div class="meta"><span>Texto</span><span class="new" data-date="2026-12-06T21:10:47.456Z" hidden>Nuevo</span></div>
       <h2>Taller de caracteres</h2><p class="description">Diecinueve formas de revelar una frase, en cuerpo de lectura y en titular.</p>
       <dl><dt>Uso</dt><dd>Probar una entrada y elegirla para una pieza breve.</dd><dt>Dependencias</dt><dd>GSAP 3.13, SplitText, ScrollTrigger, Flip para Proofread y Lenis 1.3.30.</dd></dl>
       
-      <div class="actions">
+      <div class="actions"><a href="assets/recetas/texto-caracteres.html" target="_blank" rel="noopener" data-http-only hidden>Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
       <a href="assets/recetas/texto-caracteres.html" download>Descargar receta</a>
       </div>
     </div></article><article data-group="0" data-category="Texto" class="">
@@ -429,13 +430,14 @@ li { border:1px solid #554d5d; padding:.2rem .5rem; border-radius:.35rem; font:.
       <a href="assets/recetas/elemento-itinerante.html" download>Descargar receta</a>
       </div>
     </div></article><article data-group="0" data-category="3D/WebGL" class="">
-    <div class="notice"><p>Esta receta importa módulos locales y necesita un servidor.</p></div>
+    <div class="notice" data-file-only><p>Esta receta importa módulos locales y necesita un servidor.</p></div><div class="preview" data-url="assets/recetas/butaca-en-primera-persona.html" aria-label="Vista previa de Vista desde la butaca" data-http-only hidden>
+      <span class="rest">Vista previa en reposo</span></div>
     <div class="info">
       <div class="meta"><span>3D/WebGL</span><span class="new" data-date="2026-12-07T00:10:11.683Z" hidden>Nuevo</span></div>
       <h2>Vista desde la butaca</h2><p class="description">Elige una butaca en el cine 3D y vuela hasta ella. La película ilumina la sala con cada escena, los efectos 4D siguen la acción y puedes reservar tus entradas.</p>
       <dl><dt>Uso</dt><dd>Previsualizar localidades al reservar un auditorio o una sala.</dd><dt>Dependencias</dt><dd>Three.js r186 (WebGPU + TSL), GSAP 3.15.0</dd></dl>
       
-      <div class="actions">
+      <div class="actions"><a href="assets/recetas/butaca-en-primera-persona.html" target="_blank" rel="noopener" data-http-only hidden>Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
       <a href="assets/recetas/butaca-en-primera-persona.html" download>Descargar receta</a>
       </div>
     </div></article><article data-group="0" data-category="3D/WebGL" class="">
@@ -695,7 +697,7 @@ li { border:1px solid #554d5d; padding:.2rem .5rem; border-radius:.35rem; font:.
   }
   function unload(preview) { preview.querySelector('iframe')?.remove(); }
   function load(preview) {
-    if (motion.matches || document.hidden || preview.closest('article').hidden || preview.querySelector('iframe')) return;
+    if (preview.hidden || motion.matches || document.hidden || preview.closest('article').hidden || preview.querySelector('iframe')) return;
     const frame = document.createElement('iframe');
     frame.title = preview.getAttribute('aria-label');
     frame.loading = 'lazy';
